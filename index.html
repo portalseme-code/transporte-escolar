@@ -1104,6 +1104,53 @@
     box-shadow:0 1px 4px rgba(0,0,0,.45);
   }
 
+  .pino-todos-alunos-rota.situacao-atendido{background:#16A34A;}
+  .pino-todos-alunos-rota.situacao-fora{background:#DC2626;}
+  .seletor-modo-mapa{display:inline-flex;border:1.5px solid var(--borda);border-radius:8px;overflow:hidden;background:#fff;}
+  .seletor-modo-mapa button{
+    border:0;background:#fff;padding:0 10px;height:34px;font-family:inherit;font-size:12px;font-weight:600;
+    color:var(--texto-suave);cursor:pointer;white-space:nowrap;
+  }
+  .seletor-modo-mapa button + button{border-left:1.5px solid var(--borda);}
+  .seletor-modo-mapa button[aria-pressed="true"]{background:var(--verde);color:#fff;}
+  .banner-lotacao-rota{
+    background:#FDECEA;border:1.5px solid var(--erro);color:var(--erro);
+    font-weight:700;font-size:12.5px;line-height:1.4;padding:8px 10px;border-radius:8px;margin:0 0 8px;
+  }
+  .lista-modal-decisao{max-height:220px;overflow:auto;margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5;}
+  button.principal.btn-perigo-modal{background:var(--erro);border-color:var(--erro);color:#fff;}
+  .lista-nao-atendidos{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+  .item-nao-atendido{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:6px 8px;border:1px solid var(--borda);border-radius:8px;background:#FCFCFA;font-size:12px;
+  }
+  .item-nao-atendido button.nome-nao-atendido{
+    border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--tinta);text-align:left;cursor:pointer;text-decoration:underline;
+  }
+  .item-nao-atendido small{display:block;color:var(--texto-suave);font-size:11px;}
+  .item-nao-atendido .dist-nao-atendido{font-weight:700;color:var(--erro);white-space:nowrap;}
+  .texto-auto-horario{font-size:11.5px;color:var(--texto-suave);margin:6px 0 0;line-height:1.4;}
+  .banner-vias-locais{
+    background:#FFF4E0;border:1.5px solid #E08A00;color:#8A5200;font-weight:700;font-size:12.5px;line-height:1.4;
+    padding:8px 10px;border-radius:8px;margin:0 0 8px;
+  }
+  .pino-retorno{
+    background:#fff;border:2px solid #E08A00;border-radius:12px;padding:1px 6px;font-size:11px;font-weight:700;
+    color:#8A5200;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.4);
+  }
+  .card-proposta-rota{border:1.5px solid var(--borda);border-radius:10px;padding:10px;margin-top:8px;background:#FCFCFA;font-size:12.5px;}
+  .card-proposta-rota h5{margin:0 0 4px;font-size:13px;}
+  .card-proposta-rota .acoes-proposta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .pino-proposta{
+    width:22px;height:22px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);
+  }
+  .item-pendencia{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;
+    border:1px solid var(--borda);border-radius:8px;background:#FCFCFA;font-size:12px;
+  }
+  .item-pendencia small{display:block;color:var(--texto-suave);font-size:11px;}
+  .item-pendencia .motivo-pendencia{color:var(--erro);font-weight:700;font-size:11.5px;margin-top:2px;display:block;}
   .btn-alunos-ponto{
     display:block;width:100%;text-align:left;margin-top:4px;
     background:#EAF1FC;border:1px solid #2E6FDE;border-radius:8px;
@@ -2585,7 +2632,21 @@
                 <option value="VOLTA">Volta (escola → casa)</option>
               </select>
             </div>
+            <div class="campo-filtro">
+              <label id="rotuloHorarioEscolaRota">Horário de entrada da escola</label>
+              <input type="time" id="horarioEscolaRota">
+            </div>
+            <div class="campo-filtro">
+              <label>Margem antes da entrada (min)</label>
+              <input type="number" id="margemEscolaRota" min="0" step="1" value="10">
+            </div>
+            <div class="campo-filtro">
+              <label>Folga por parada p/ embarque (min)</label>
+              <input type="number" id="folgaParadaRota" min="0" step="0.5" value="1">
+            </div>
           </div>
+
+          <p class="texto-auto-horario" id="textoHorarioAutomatico" style="display:none;"></p>
 
           <div id="camposEmpresaTerceirizada" class="grade-cadastro-rota campos-empresa-terceirizada" style="display:none;">
             <div class="campo-filtro">
@@ -2640,6 +2701,11 @@
                     <svg id="iconeAlunosRotasAberto" viewBox="0 0 24 24" width="17" height="17" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="9" cy="7" r="3"></circle><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"></path><circle cx="17" cy="8" r="2.3"></circle><path d="M15.5 13.2c2.5.4 4.5 2.4 4.5 5.3"></path></svg>
                     <svg id="iconeAlunosRotasFechado" viewBox="0 0 24 24" width="17" height="17" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"></circle><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"></path><circle cx="17" cy="8" r="2.3"></circle><path d="M15.5 13.2c2.5.4 4.5 2.4 4.5 5.3"></path><path d="M1 1l22 22" stroke="currentColor"></path></svg>
                   </button>
+                  <div class="seletor-modo-mapa" role="group" aria-label="Modo do mapa">
+                    <button type="button" id="btnModoTracar" aria-pressed="true" title="Clique no mapa sempre adiciona ponto; os alunos só mostram o nome ao passar o mouse">✏️ Traçar</button>
+                    <button type="button" id="btnModoInspecionar" aria-pressed="false" title="Clique em um aluno para ver os dados (não adiciona pontos)">🔍 Inspecionar</button>
+                  </div>
+                  <button type="button" class="toggle-escolas" id="toggleRaiosParadas" aria-pressed="true" title="Mostrar/ocultar o raio de caminhada das paradas" aria-label="Mostrar/ocultar o raio de caminhada das paradas">⭕</button>
                   <button type="button" class="toggle-escolas" id="btnDesfazerRota" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">
                     <svg viewBox="0 0 24 24" width="17" height="17" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
                   </button>
@@ -2672,6 +2738,9 @@
                     <div class="item-legenda"><span class="selo-legenda" style="background:#F0B429;">3</span> Quantidade de alunos na parada</div>
                     <div class="item-legenda"><span class="pino-aluno-vinculado" style="position:static;"></span> Aluno vinculado a esta rota</div>
                     <div class="item-legenda"><span class="pino-todos-alunos-rota" style="position:static;"></span> Aluno cadastrado (qualquer rota)</div>
+                    <div class="item-legenda"><span class="pino-todos-alunos-rota situacao-atendido" style="position:static;"></span> Aluno da escola/turno atendido (vinculado ou dentro do raio)</div>
+                    <div class="item-legenda"><span class="pino-todos-alunos-rota situacao-fora" style="position:static;"></span> Aluno da escola/turno fora de todos os raios</div>
+                    <div class="item-legenda"><span style="width:20px;height:20px;border-radius:50%;background:rgba(22,163,74,.15);border:1.5px solid #16A34A;display:inline-block;"></span> Raio de caminhada da parada</div>
                     <div class="item-legenda"><span class="seta-direcao-rota" style="position:static;">🠖</span> Sentido do percurso</div>
                     <div class="item-legenda"><span class="seta-direcao-rota" style="position:static;">🠔</span> Retorno</div>
                     <div class="item-legenda"><span style="width:22px;height:3px;background:repeating-linear-gradient(90deg,#7C3AED 0 6px,transparent 6px 12px);display:inline-block;"></span> Manobra manual (fora de rua mapeada)</div>
@@ -2681,7 +2750,8 @@
                     <h4>Atalhos de teclado</h4>
                     <div class="item-legenda"><kbd>Ctrl</kbd> + <kbd>Z</kbd> Desfazer última ação</div>
                     <div class="item-legenda"><kbd>Ctrl</kbd> + <kbd>Y</kbd> Refazer</div>
-                    <div class="item-legenda">Clique no mapa — adiciona um novo ponto</div>
+                    <div class="item-legenda">Modo ✏️ Traçar — clique no mapa adiciona um novo ponto</div>
+                    <div class="item-legenda">Modo 🔍 Inspecionar — clique no aluno abre os dados</div>
                     <div class="item-legenda">Arraste um pino — reposiciona o ponto</div>
                     <div class="item-legenda">Arraste a linha laranja — insere um novo ponto ali</div>
                   </div>
@@ -2703,6 +2773,8 @@
               <div class="painel-rota-mapa">
                 <div class="barra-fixa-acoes-rota">
                   <p class="meta-rota-mapa" id="metaRotaMapa">Nenhum ponto ainda. Clique no mapa para começar.</p>
+                  <div class="banner-lotacao-rota" id="bannerLotacaoRota" style="display:none;" role="alert"></div>
+                  <div class="banner-vias-locais" id="bannerViasLocais" style="display:none;" role="status"></div>
                   <div class="checklist-progresso-rota" id="checklistProgressoRota"></div>
                   <div class="acoes-rota-mapa acoes-principais-rota">
                     <button type="button" class="btn-mapa somente-edicao-ou-mais" id="btnLimparRota">Limpar rota</button>
@@ -2718,9 +2790,39 @@
                   </div>
                 </details>
 
+                <details class="grupo-recolhivel-rota" id="detalhesNaoAtendidos">
+                  <summary id="resumoNaoAtendidos">🚶 Alunos não atendidos desta rota</summary>
+                  <div class="conteudo-grupo-recolhivel">
+                    <label class="opcao-multi" style="padding-left:0;">
+                      <input type="checkbox" id="chkDistanciaAPe"> Usar distância a pé real (pelas ruas, perfil pedestre)
+                    </label>
+                    <p class="texto-auto-horario" id="statusDistanciaAPe" style="display:none;"></p>
+                    <p class="meta-rota-mapa" id="contadorNaoAtendidos" style="margin-top:8px;"></p>
+                    <div class="lista-nao-atendidos" id="listaNaoAtendidosRota"></div>
+                  </div>
+                </details>
+
+                <details class="grupo-recolhivel-rota" id="detalhesViasRetornos">
+                  <summary id="resumoViasRetornos">🛣️ Vias principais e retornos</summary>
+                  <div class="conteudo-grupo-recolhivel">
+                    <label class="opcao-multi" style="padding-left:0;">
+                      <input type="checkbox" id="chkSoViasPrincipais"> Traçar só por vias principais (o clique "gruda" na via mais próxima)
+                    </label>
+                    <label class="opcao-multi" style="padding-left:0;">
+                      <input type="checkbox" id="chkMostrarViasPrincipais"> Mostrar vias principais no mapa
+                    </label>
+                    <p class="texto-auto-horario" id="statusViasPrincipais" style="display:none;"></p>
+                    <p class="meta-rota-mapa" id="textoRetornosRota" style="margin-top:8px;">Nenhum retorno detectado.</p>
+                    <div class="lista-nao-atendidos" id="listaRetornosRota"></div>
+                  </div>
+                </details>
+
                 <details class="grupo-recolhivel-rota">
                   <summary>🤖 Sugestões automáticas (alunos e paradas)</summary>
                   <div class="conteudo-grupo-recolhivel">
+                    <button type="button" class="btn-sugerir-alunos-rota somente-edicao-ou-mais" id="btnGerarRotaSugerida" title="Agrupa os alunos, posiciona as paradas, ordena o percurso e mostra uma prévia">🤖 Gerar rota sugerida</button>
+                    <p class="texto-auto-horario" id="avisoPendenciasRota" style="display:none;"></p>
+                    <div id="propostasRotaGerada"></div>
                     <label for="raioSugestaoAlunos" class="rotulo-raio-sugestao">Raio de sugestão: <strong id="valorRaioSugestaoAlunos">300</strong> m</label>
                     <input type="range" id="raioSugestaoAlunos" min="50" max="1000" step="50" value="300">
 
@@ -2778,6 +2880,16 @@
           <div id="painelAlunosSemRota" class="painel-alunos-sem-rota">
             <p class="contagem-filtro" id="contagemAlunosSemRota"></p>
             <div id="listaAlunosSemRota" class="lista-alunos-sem-rota"></div>
+          </div>
+
+          <h3 class="titulo-rotas-cadastradas" id="secaoPendenciasLocalizacao">⚠️ Pendências de localização</h3>
+          <div class="painel-alunos-sem-rota" id="painelPendenciasLocalizacao">
+            <p class="contagem-filtro" id="contagemPendencias"></p>
+            <div class="grupo-botoes-pendencias" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <button type="button" class="btn-mapa" id="btnVerificarRuasAlunos" title="Consulta o OSRM (1 aluno por vez, com cache) para achar pinos longe de qualquer rua">🛣️ Verificar distância às ruas</button>
+              <span class="texto-auto-horario" id="statusVerificacaoRuas" style="display:none;margin:0;align-self:center;"></span>
+            </div>
+            <div id="listaPendenciasLocalizacao" class="lista-alunos-sem-rota"></div>
           </div>
 
           <h3 class="titulo-rotas-cadastradas" id="secaoRotasCadastradas">📋 Rotas cadastradas</h3>
@@ -2970,6 +3082,17 @@
 
     <!-- MODAL DE COMPARAÇÃO DE ROTAS -->
     <!-- MODAL DE TROCAR SENHA -->
+    <div class="overlay-modal" id="modalDecisaoSistema" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="tituloModalDecisao">
+      <div class="caixa-modal">
+        <div class="cabecalho-modal-visualizar">
+          <p class="rotulo-secao" id="tituloModalDecisao" style="margin-bottom:0;"></p>
+          <button type="button" class="btn-fechar-raio-escola" id="fecharModalDecisao" title="Fechar" aria-label="Fechar">✕</button>
+        </div>
+        <div id="corpoModalDecisao" style="margin-top:12px;font-size:13.5px;line-height:1.5;"></div>
+        <div id="botoesModalDecisao" style="display:flex;flex-direction:column;gap:8px;margin-top:16px;"></div>
+      </div>
+    </div>
+
     <div class="overlay-modal" id="modalTrocarSenha" style="display:none;">
       <div class="caixa-modal">
         <div class="cabecalho-modal-visualizar">
@@ -5890,15 +6013,21 @@
 
     mapaRotas.on('click', function(e){
       if(!usuarioPodeEditar()){ return; }
+      if(modoInspecionarAlunos){ return; }
       if(modoCortarTrajeto){ adicionarMarcaCorte(e.latlng); return; }
       if(modoEstenderTrajeto){ adicionarMarcaExtensao(e.latlng); return; }
       if(modoManobraManual){ adicionarPontoManobra(e.latlng); return; }
       if(modoInserirPonto){ inserirPontoNoTrajeto(e.latlng); return; }
-      salvarEstadoRotaParaUndo();
-      pontosRotaAtual.push({ lat: e.latlng.lat, lng: e.latlng.lng, parada: false, nomeParada: '' });
-      redesenharPontosRota();
-      calcularRotaOSRM();
+      ajustarPosicaoSeSoVias(e.latlng, function(pos){
+        salvarEstadoRotaParaUndo();
+        pontosRotaAtual.push({ lat: pos.lat, lng: pos.lng, parada: false, nomeParada: '' });
+        redesenharPontosRota();
+        calcularRotaOSRM();
+      });
     });
+
+    mapaRotas.on('mousemove', atualizarTooltipHoverAluno);
+    mapaRotas.on('mouseout', esconderTooltipHoverAluno);
 
     if(window.ResizeObserver){
       var timeoutRedimensionarRotas = null;
@@ -6017,13 +6146,20 @@
       marcador.on('dragstart', function(){ salvarEstadoRotaParaUndo(); });
       marcador.on('dragend', function(){
         var novaPos = marcador.getLatLng();
-        pontosRotaAtual[i] = { lat: novaPos.lat, lng: novaPos.lng, parada: p.parada, nomeParada: p.nomeParada, alunos: p.alunos || [] };
+        var final = novaPos;
+        if(soViasPrincipaisAtivo() && viasPrincipais){
+          var snapDrag = pontoMaisProximoViaPrincipal(novaPos.lat, novaPos.lng, 300);
+          if(snapDrag){ final = { lat: snapDrag.lat, lng: snapDrag.lng }; marcador.setLatLng([final.lat, final.lng]); }
+        }
+        pontosRotaAtual[i] = { lat: final.lat, lng: final.lng, parada: p.parada, nomeParada: p.nomeParada, alunos: p.alunos || [] };
         calcularRotaOSRM();
       });
       marcadoresRotaAtual.push(marcador);
     });
     atualizarListaPontosRota();
-    renderizarAlunosVinculadosNoMapa();
+    atualizarCamadasAlunosRaios();
+    atualizarAvisoVagas();
+    atualizarChecklistProgresso();
   }
 
   // ----- alunos vinculados a um ponto específico (parada) -----
@@ -6087,48 +6223,325 @@
       : '📍 Pontos do trajeto';
   }
 
+  // ----- modo do mapa: ✏️ Traçar (padrão) x 🔍 Inspecionar -----
+  var modoInspecionarAlunos = false;
+  var hoverAlunosVinculados = [];
+  var hoverTodosAlunos = [];
+  var tooltipHoverAluno = null;
+  function modoInspecaoAtivo(){ return modoInspecionarAlunos || !usuarioPodeEditar(); }
+
+  function esconderTooltipHoverAluno(){
+    if(tooltipHoverAluno && mapaRotas){ mapaRotas.closeTooltip(tooltipHoverAluno); }
+  }
+  function atualizarTooltipHoverAluno(e){
+    if(modoInspecaoAtivo()){ esconderTooltipHoverAluno(); return; }
+    var lista = hoverAlunosVinculados.concat(hoverTodosAlunos);
+    if(!lista.length){ esconderTooltipHoverAluno(); return; }
+    var melhor = null, menor = 11;
+    for(var i = 0; i < lista.length; i++){
+      var cp = mapaRotas.latLngToContainerPoint([lista[i].lat, lista[i].lng]);
+      var d = Math.sqrt(Math.pow(cp.x - e.containerPoint.x, 2) + Math.pow(cp.y - e.containerPoint.y, 2));
+      if(d < menor){ menor = d; melhor = lista[i]; }
+    }
+    if(!melhor){ esconderTooltipHoverAluno(); return; }
+    if(!tooltipHoverAluno){ tooltipHoverAluno = L.tooltip({ direction: 'top', offset: [0, -8], opacity: 0.95 }); }
+    tooltipHoverAluno.setContent(melhor.html);
+    mapaRotas.openTooltip(tooltipHoverAluno, [melhor.lat, melhor.lng]);
+  }
+
+  function textoAlunoMapa(r){
+    return '<b>' + escapeHtml(r.nomeAluno) + '</b><br>' + escapeHtml(r.escola) + ' — ' + escapeHtml(r.turno);
+  }
+
   var camadaAlunosVinculadosRota = null;
   function renderizarAlunosVinculadosNoMapa(){
     if(!mapaRotas){ return; }
     if(camadaAlunosVinculadosRota){ mapaRotas.removeLayer(camadaAlunosVinculadosRota); camadaAlunosVinculadosRota = null; }
+    hoverAlunosVinculados = [];
     var idsVinculados = new Set();
     pontosRotaAtual.forEach(function(p){ (p.alunos || []).forEach(function(id){ idsVinculados.add(id); }); });
     if(!idsVinculados.size){ return; }
+    var inspecao = modoInspecaoAtivo();
     var grupo = L.layerGroup();
     registrosCache.forEach(function(r){
       if(!idsVinculados.has(r.id)){ return; }
       var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
       if(lat === null || lng === null){ return; }
       var icone = L.divIcon({ html: '<div class="pino-aluno-vinculado"></div>', className: '', iconSize: [14, 14], iconAnchor: [7, 7] });
-      L.marker([lat, lng], { icon: icone })
-        .bindTooltip('<b>' + escapeHtml(r.nomeAluno) + '</b><br>' + escapeHtml(r.escola) + ' — ' + escapeHtml(r.turno), { direction: 'top', offset: [0, -8], sticky: true })
-        .bindPopup('<b>' + escapeHtml(r.nomeAluno) + '</b><br>' + escapeHtml(r.escola) + ' — ' + escapeHtml(r.turno))
-        .addTo(grupo);
+      var marcador = L.marker([lat, lng], { icon: icone, interactive: inspecao, keyboard: false });
+      if(inspecao){
+        marcador.bindTooltip(textoAlunoMapa(r), { direction: 'top', offset: [0, -8], sticky: true }).bindPopup(textoAlunoMapa(r));
+      } else {
+        hoverAlunosVinculados.push({ lat: lat, lng: lng, html: textoAlunoMapa(r) });
+      }
+      marcador.addTo(grupo);
     });
     grupo.addTo(mapaRotas);
     camadaAlunosVinculadosRota = grupo;
   }
 
+  // ----- raio de caminhada em volta de cada parada -----
+  var mostrarRaiosParadas = true;
+  var camadaRaiosParadas = null;
+  function renderizarRaiosParadas(){
+    if(!mapaRotas){ return; }
+    if(camadaRaiosParadas){ mapaRotas.removeLayer(camadaRaiosParadas); camadaRaiosParadas = null; }
+    if(!mostrarRaiosParadas){ return; }
+    var raio = parseInt(document.getElementById('raioSugestaoAlunos').value, 10) || 300;
+    var grupo = L.layerGroup();
+    pontosRotaAtual.forEach(function(p){
+      if(!p.parada){ return; }
+      L.circle([p.lat, p.lng], { radius: raio, color: '#16A34A', weight: 1.5, fillColor: '#16A34A', fillOpacity: 0.12, interactive: false }).addTo(grupo);
+    });
+    grupo.addTo(mapaRotas);
+    grupo.eachLayer(function(l){ if(l.bringToBack){ l.bringToBack(); } });
+    camadaRaiosParadas = grupo;
+  }
+
   // ----- mostrar/ocultar TODOS os alunos cadastrados no mapa (para ajudar a escolher quem vincular) -----
   var mostrarTodosAlunosRotas = false;
   var camadaTodosAlunosRotas = null;
+  // ---------- DISTÂNCIA A PÉ REAL (OSRM perfil pedestre) com cache ----------
+  var URL_OSRM_PEDESTRE = 'https://routing.openstreetmap.de/routed-foot/table/v1/foot/';
+  var cacheDistAPe = {};
+  var CHAVE_CACHE_APE = 'cacheDistanciaAPeTransporteEscolar';
+  var falhaAPeAvisada = false;
+  var tentativaFalhaAPe = {};   // pares que falharam nesta sessão (não repetir em loop)
+  try {
+    var salvoAPe = localStorage.getItem(CHAVE_CACHE_APE);
+    if(salvoAPe){ cacheDistAPe = JSON.parse(salvoAPe) || {}; }
+  } catch(erro){ cacheDistAPe = {}; }
+  function persistirCacheAPe(){
+    try {
+      var chaves = Object.keys(cacheDistAPe);
+      if(chaves.length > 6000){ chaves.slice(0, chaves.length - 6000).forEach(function(k){ delete cacheDistAPe[k]; }); }
+      localStorage.setItem(CHAVE_CACHE_APE, JSON.stringify(cacheDistAPe));
+    } catch(erro){ /* sem localStorage: segue só com a memória */ }
+  }
+  function usarDistanciaAPe(){ return document.getElementById('chkDistanciaAPe').checked; }
+  function chaveDistAPe(idAluno, ponto){ return idAluno + '|' + ponto.lat.toFixed(5) + ',' + ponto.lng.toFixed(5); }
+
+  // distância (m) do aluno até a parada: a pé real se ligado e já calculada; senão linha reta
+  function distanciaEfetivaAluno(r, lat, lng, parada){
+    var reta = distanciaMetros(parada.lat, parada.lng, lat, lng);
+    if(!usarDistanciaAPe()){ return reta; }
+    var v = cacheDistAPe[chaveDistAPe(r.id, parada)];
+    return (typeof v === 'number') ? Math.max(v, reta) : reta;
+  }
+
+  // Calcula (e guarda em cache) as distâncias a pé só dos alunos que estão dentro do raio em linha reta:
+  // quem está fora da linha reta também está fora a pé, então nem precisa consultar.
+  function prepararDistanciasAPe(alunos, paradas, raio){
+    if(!usarDistanciaAPe() || !paradas.length){ return Promise.resolve(); }
+    var tarefas = [];
+    alunos.forEach(function(r){
+      var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
+      if(lat === null || lng === null){ return; }
+      var proximas = paradas.filter(function(par){
+        return distanciaMetros(par.lat, par.lng, lat, lng) <= raio && typeof cacheDistAPe[chaveDistAPe(r.id, par)] !== 'number' && !tentativaFalhaAPe[chaveDistAPe(r.id, par)];
+      });
+      if(proximas.length){ tarefas.push({ r: r, lat: lat, lng: lng, destinos: proximas }); }
+    });
+    if(!tarefas.length){ return Promise.resolve(); }
+    var status = document.getElementById('statusDistanciaAPe');
+    var feitas = 0;
+    function atualizarStatus(){
+      status.style.display = 'block';
+      status.textContent = feitas < tarefas.length ? ('⏳ Calculando distâncias a pé… ' + feitas + ' de ' + tarefas.length) : '✅ Distâncias a pé calculadas (ficam guardadas em cache).';
+    }
+    atualizarStatus();
+    var indice = 0, ativos = 0, falhou = false;
+    return new Promise(function(resolve){
+      function proxima(){
+        if(indice >= tarefas.length && ativos === 0){
+          persistirCacheAPe();
+          atualizarStatus();
+          if(falhou){
+            status.textContent = '⚠️ Não consegui calcular a pé agora; usei a distância em linha reta onde faltou.';
+            if(!falhaAPeAvisada){ falhaAPeAvisada = true; mostrarAviso('Não foi possível calcular a distância a pé agora. Usei a linha reta onde faltou.'); }
+          }
+          resolve();
+          return;
+        }
+        while(ativos < 3 && indice < tarefas.length){
+          (function(t){
+            ativos++;
+            var coords = [t.lng + ',' + t.lat].concat(t.destinos.map(function(d){ return d.lng + ',' + d.lat; })).join(';');
+            var destinos = t.destinos.map(function(d, i){ return i + 1; }).join(';');
+            fetch(URL_OSRM_PEDESTRE + coords + '?sources=0&destinations=' + destinos + '&annotations=distance')
+              .then(function(resp){ return resp.json(); })
+              .then(function(dados){
+                var linha = dados && dados.distances && dados.distances[0];
+                if(!linha){ throw new Error('sem distâncias'); }
+                t.destinos.forEach(function(d, i){
+                  cacheDistAPe[chaveDistAPe(t.r.id, d)] = (typeof linha[i] === 'number') ? linha[i] : 999999;
+                });
+              })
+              .catch(function(erro){
+                console.error('Erro na distância a pé:', erro); falhou = true;
+                t.destinos.forEach(function(d){ tentativaFalhaAPe[chaveDistAPe(t.r.id, d)] = true; });
+              })
+              .then(function(){ ativos--; feitas++; atualizarStatus(); proxima(); });
+          })(tarefas[indice++]);
+        }
+      }
+      proxima();
+    });
+  }
+
+  // ---------- PAINEL: ALUNOS NÃO ATENDIDOS DESTA ROTA ----------
+  var camadaDestaqueAluno = null;
+  var calculoAPeEmAndamento = false;
+  function renderizarPainelNaoAtendidos(){
+    var lista = document.getElementById('listaNaoAtendidosRota');
+    var contador = document.getElementById('contadorNaoAtendidos');
+    var resumo = document.getElementById('resumoNaoAtendidos');
+    if(!lista){ return; }
+    if(!escolasVinculadasRota.size && !turnosVinculadosRota.size){
+      contador.textContent = 'Selecione a escola e o turno atendidos pela rota para ver quem ainda não está atendido.';
+      lista.innerHTML = '';
+      resumo.textContent = '🚶 Alunos não atendidos desta rota';
+      return;
+    }
+    var paradas = pontosRotaAtual.filter(function(p){ return p.parada; });
+    var raio = parseInt(document.getElementById('raioSugestaoAlunos').value, 10) || 300;
+    var alunos = obterAlunosFiltradosPorEscolaTurnoRota();
+    var idsPend = obterIdsPendencia();
+    var comPendencia = alunos.filter(function(r){ return idsPend.has(r.id); }).length;
+    var idsVinculados = new Set();
+    pontosRotaAtual.forEach(function(p){ (p.alunos || []).forEach(function(id){ idsVinculados.add(id); }); });
+
+    var atendidos = 0, naoAtendidos = [], semCoordenada = 0;
+    alunos.forEach(function(r){
+      var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
+      if(lat === null || lng === null){ semCoordenada++; return; }
+      var menor = null;
+      paradas.forEach(function(par){
+        var d = distanciaEfetivaAluno(r, lat, lng, par);
+        if(menor === null || d < menor){ menor = d; }
+      });
+      var vinculado = idsVinculados.has(r.id);
+      if(vinculado || (menor !== null && menor <= raio)){ atendidos++; }
+      else { naoAtendidos.push({ r: r, lat: lat, lng: lng, dist: menor }); }
+    });
+    naoAtendidos.sort(function(a, b){
+      if(a.dist === null) { return 1; }
+      if(b.dist === null) { return -1; }
+      return a.dist - b.dist;
+    });
+    var total = atendidos + naoAtendidos.length;
+    contador.textContent = atendidos + ' de ' + total + ' aluno' + (total === 1 ? '' : 's') + ' da escola/turno atendidos' + (semCoordenada ? ' · ' + semCoordenada + ' sem coordenada' : '') + (comPendencia ? ' · ⚠️ ' + comPendencia + ' com pendência de localização (fora das sugestões automáticas)' : '') + (paradas.length ? '' : ' · marque paradas para calcular');
+    resumo.textContent = '🚶 Alunos não atendidos desta rota (' + naoAtendidos.length + ')';
+    var apeLigado = usarDistanciaAPe();
+    lista.innerHTML = naoAtendidos.slice(0, 200).map(function(x, i){
+      return '<div class="item-nao-atendido">' +
+        '<div><button type="button" class="nome-nao-atendido" data-i="' + i + '">' + escapeHtml(x.r.nomeAluno) + '</button>' +
+        '<small>' + escapeHtml(x.r.localidade || 'sem localidade') + '</small></div>' +
+        '<span class="dist-nao-atendido">' + (x.dist === null ? 'sem parada' : (Math.round(x.dist) + ' m' + (apeLigado ? ' a pé' : ''))) + '</span></div>';
+    }).join('') + (naoAtendidos.length > 200 ? '<p class="texto-auto-horario">… e mais ' + (naoAtendidos.length - 200) + ' (mostrando os 200 mais próximos).</p>' : '');
+    lista._itens = naoAtendidos;
+
+    // com "a pé real" ligado: calcula o que falta e redesenha quando terminar
+    if(apeLigado && paradas.length && !calculoAPeEmAndamento){
+      var faltaCalcular = alunos.some(function(r){
+        var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
+        if(lat === null || lng === null){ return false; }
+        return paradas.some(function(par){
+          return distanciaMetros(par.lat, par.lng, lat, lng) <= raio && typeof cacheDistAPe[chaveDistAPe(r.id, par)] !== 'number' && !tentativaFalhaAPe[chaveDistAPe(r.id, par)];
+        });
+      });
+      if(faltaCalcular){
+        calculoAPeEmAndamento = true;
+        prepararDistanciasAPe(alunos, paradas, raio).then(function(){
+          calculoAPeEmAndamento = false;
+          renderizarTodosAlunosNoMapaRotas();
+        });
+      }
+    }
+  }
+
+  document.getElementById('listaNaoAtendidosRota').addEventListener('click', function(e){
+    var botao = e.target.closest('.nome-nao-atendido');
+    if(!botao || !mapaRotas){ return; }
+    var item = this._itens && this._itens[parseInt(botao.getAttribute('data-i'), 10)];
+    if(!item){ return; }
+    mapaRotas.setView([item.lat, item.lng], Math.max(mapaRotas.getZoom(), 17));
+    if(camadaDestaqueAluno){ mapaRotas.removeLayer(camadaDestaqueAluno); }
+    camadaDestaqueAluno = L.circleMarker([item.lat, item.lng], { radius: 14, color: '#DC2626', weight: 3, fillOpacity: 0.1, interactive: false }).addTo(mapaRotas);
+    var alvo = camadaDestaqueAluno;
+    setTimeout(function(){ if(mapaRotas && alvo){ mapaRotas.removeLayer(alvo); } }, 4000);
+    document.getElementById('mapaRotas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  document.getElementById('chkDistanciaAPe').addEventListener('change', function(){
+    tentativaFalhaAPe = {};
+    document.getElementById('statusDistanciaAPe').style.display = 'none';
+    renderizarTodosAlunosNoMapaRotas();
+    marcarAlteracoesNaoSalvas();
+  });
+
   function renderizarTodosAlunosNoMapaRotas(){
     if(!mapaRotas){ return; }
+    renderizarPainelNaoAtendidos();
     if(camadaTodosAlunosRotas){ mapaRotas.removeLayer(camadaTodosAlunosRotas); camadaTodosAlunosRotas = null; }
+    hoverTodosAlunos = [];
     if(!mostrarTodosAlunosRotas){ return; }
+    var inspecao = modoInspecaoAtivo();
+    // colore por situação só quando a rota já tem escola/turno definidos e ao menos uma parada
+    var paradas = pontosRotaAtual.filter(function(p){ return p.parada; });
+    var colorir = (escolasVinculadasRota.size > 0 || turnosVinculadosRota.size > 0) && paradas.length > 0;
+    var raio = parseInt(document.getElementById('raioSugestaoAlunos').value, 10) || 300;
+    var idsVinculados = new Set();
+    pontosRotaAtual.forEach(function(p){ (p.alunos || []).forEach(function(id){ idsVinculados.add(id); }); });
     var grupo = L.layerGroup();
     obterAlunosFiltradosPorEscolaTurnoRota().forEach(function(r){
       var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
       if(lat === null || lng === null){ return; }
-      var icone = L.divIcon({ html: '<div class="pino-todos-alunos-rota"></div>', className: '', iconSize: [11, 11], iconAnchor: [5, 5] });
-      L.marker([lat, lng], { icon: icone })
-        .bindTooltip('<b>' + escapeHtml(r.nomeAluno) + '</b><br>' + escapeHtml(r.escola) + ' — ' + escapeHtml(r.turno), { direction: 'top', offset: [0, -6], sticky: true })
-        .bindPopup('<b>' + escapeHtml(r.nomeAluno) + '</b><br>' + escapeHtml(r.escola) + ' — ' + escapeHtml(r.turno))
-        .addTo(grupo);
+      var situacao = '';
+      if(colorir){
+        situacao = 'fora';
+        if(idsVinculados.has(r.id)){ situacao = 'atendido'; }
+        else {
+          for(var i = 0; i < paradas.length; i++){
+            if(distanciaEfetivaAluno(r, lat, lng, paradas[i]) <= raio){ situacao = 'atendido'; break; }
+          }
+        }
+      }
+      var icone = L.divIcon({ html: '<div class="pino-todos-alunos-rota' + (situacao ? ' situacao-' + situacao : '') + '"></div>', className: '', iconSize: [11, 11], iconAnchor: [5, 5] });
+      var html = textoAlunoMapa(r) + (situacao === 'fora' ? '<br><span style="color:#DC2626;font-weight:700;">Fora do raio das paradas</span>' : (situacao === 'atendido' ? '<br><span style="color:#16A34A;font-weight:700;">Atendido</span>' : ''));
+      var marcador = L.marker([lat, lng], { icon: icone, interactive: inspecao, keyboard: false });
+      if(inspecao){
+        marcador.bindTooltip(html, { direction: 'top', offset: [0, -6], sticky: true }).bindPopup(html);
+      } else {
+        hoverTodosAlunos.push({ lat: lat, lng: lng, html: html });
+      }
+      marcador.addTo(grupo);
     });
     grupo.addTo(mapaRotas);
     camadaTodosAlunosRotas = grupo;
   }
+
+  function atualizarCamadasAlunosRaios(){
+    renderizarRaiosParadas();
+    renderizarAlunosVinculadosNoMapa();
+    renderizarTodosAlunosNoMapaRotas();
+  }
+
+  function definirModoMapa(inspecionar){
+    modoInspecionarAlunos = !!inspecionar;
+    document.getElementById('btnModoTracar').setAttribute('aria-pressed', inspecionar ? 'false' : 'true');
+    document.getElementById('btnModoInspecionar').setAttribute('aria-pressed', inspecionar ? 'true' : 'false');
+    esconderTooltipHoverAluno();
+    renderizarAlunosVinculadosNoMapa();
+    renderizarTodosAlunosNoMapaRotas();
+  }
+  document.getElementById('btnModoTracar').addEventListener('click', function(){ definirModoMapa(false); });
+  document.getElementById('btnModoInspecionar').addEventListener('click', function(){ definirModoMapa(true); });
+
+  document.getElementById('toggleRaiosParadas').addEventListener('click', function(){
+    mostrarRaiosParadas = !mostrarRaiosParadas;
+    this.setAttribute('aria-pressed', mostrarRaiosParadas ? 'true' : 'false');
+    renderizarRaiosParadas();
+  });
 
   document.getElementById('toggleTodosAlunosRotas').addEventListener('click', function(){
     mostrarTodosAlunosRotas = !mostrarTodosAlunosRotas;
@@ -6166,10 +6579,84 @@
   document.getElementById('btnModoCortarTrajeto').addEventListener('click', fecharMenuMaisFerramentas);
   document.getElementById('btnModoEstenderTrajeto').addEventListener('click', fecharMenuMaisFerramentas);
 
+  // ---------- MODAL PRÓPRIO DO SISTEMA (substitui confirm()/alert() nativos) ----------
+  function fecharModalDecisao(){ document.getElementById('modalDecisaoSistema').style.display = 'none'; }
+  function abrirModalDecisao(cfg, aoEscolher){
+    document.getElementById('tituloModalDecisao').textContent = cfg.titulo || '';
+    document.getElementById('corpoModalDecisao').innerHTML = cfg.html || ('<p style="margin:0;">' + escapeHtml(cfg.mensagem || '') + '</p>');
+    var area = document.getElementById('botoesModalDecisao');
+    area.innerHTML = '';
+    (cfg.opcoes || []).forEach(function(o){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = o.classe || 'secundario';
+      b.style.width = '100%';
+      b.textContent = o.rotulo;
+      b.addEventListener('click', function(){
+        fecharModalDecisao();
+        if(aoEscolher){ aoEscolher(o.valor); }
+      });
+      area.appendChild(b);
+    });
+    document.getElementById('modalDecisaoSistema').style.display = 'flex';
+    var primeiro = area.querySelector('button');
+    if(primeiro){ primeiro.focus(); }
+  }
+  document.getElementById('fecharModalDecisao').addEventListener('click', fecharModalDecisao);
+  document.getElementById('modalDecisaoSistema').addEventListener('click', function(e){
+    if(e.target === this){ fecharModalDecisao(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && document.getElementById('modalDecisaoSistema').style.display !== 'none'){ fecharModalDecisao(); }
+  });
+
+  // ---------- LOTAÇÃO DO VEÍCULO ----------
+  function rotuloVagas(n){ return n + ' vaga' + (n === 1 ? '' : 's'); }
+  function obterVagasRota(){
+    var v = parseInt(document.getElementById('vagasVeiculoRota').value, 10);
+    return v > 0 ? v : 0;
+  }
+  function contarAlunosVinculadosRota(){
+    return pontosRotaAtual.reduce(function(acc, p){ return acc + (p.alunos || []).length; }, 0);
+  }
+  // vagas livres (Infinity quando o campo "vagas" não foi preenchido)
+  function capacidadeRestanteRota(){
+    var vagas = obterVagasRota();
+    return vagas ? (vagas - contarAlunosVinculadosRota()) : Infinity;
+  }
+  function distanciaAlunoAteEscola(r){
+    var c = ESCOLAS_COORDENADAS[r.escola];
+    var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
+    if(!c || lat === null || lng === null){ return 0; }
+    return distanciaMetros(c.lat, c.lng, lat, lng);
+  }
+  function abrirModalLotacao(alunos, observacao){
+    var lista = alunos.slice(0, 40).map(function(r){
+      return '<li>' + escapeHtml(r.nomeAluno) + ' <span style="color:var(--texto-suave);">— ' + escapeHtml(r.escola) + ' · ' + Math.round(distanciaAlunoAteEscola(r)) + ' m da escola</span></li>';
+    }).join('');
+    abrirModalDecisao({
+      titulo: 'Veículo lotado – ' + alunos.length + ' aluno' + (alunos.length === 1 ? '' : 's') + ' excedente' + (alunos.length === 1 ? '' : 's'),
+      html: '<p style="margin:0;">' + escapeHtml(observacao || '') + '</p>' +
+        '<p style="margin:8px 0 0;font-weight:600;">Alunos que ficaram de fora:</p>' +
+        '<ul class="lista-modal-decisao">' + lista + '</ul>' +
+        (alunos.length > 40 ? '<p style="margin:6px 0 0;font-size:12px;color:var(--texto-suave);">… e mais ' + (alunos.length - 40) + '.</p>' : '') +
+        '<p style="margin:10px 0 0;font-size:12px;color:var(--texto-suave);">Para incluí-los, aumente as vagas, use outro veículo ou vincule manualmente na parada.</p>',
+      opcoes: [{ rotulo: 'Entendi', classe: 'principal', valor: 'ok' }]
+    });
+  }
+
   function atualizarAvisoVagas(){
     var avisoEl = document.getElementById('avisoVagasInsuficientes');
     var vagas = parseInt(document.getElementById('vagasVeiculoRota').value, 10);
     var qtdAlunosTotal = pontosRotaAtual.reduce(function(acc, p){ return acc + (p.alunos || []).length; }, 0);
+    var bannerEl = document.getElementById('bannerLotacaoRota');
+    if(vagas && qtdAlunosTotal > vagas){
+      var excedentes = qtdAlunosTotal - vagas;
+      bannerEl.textContent = '🚨 Veículo lotado: ' + qtdAlunosTotal + ' alunos vinculados para ' + vagas + ' vaga' + (vagas === 1 ? '' : 's') + ' — ' + excedentes + ' excedente' + (excedentes === 1 ? '' : 's') + '.';
+      bannerEl.style.display = 'block';
+    } else {
+      bannerEl.style.display = 'none';
+    }
     if(vagas && qtdAlunosTotal > vagas){
       avisoEl.textContent = '⚠️ ' + qtdAlunosTotal + ' aluno' + (qtdAlunosTotal === 1 ? '' : 's') + ' vinculado' + (qtdAlunosTotal === 1 ? '' : 's') + ', mas só ' + vagas + ' vaga' + (vagas === 1 ? '' : 's') + '!';
       avisoEl.style.display = 'block';
@@ -6186,6 +6673,7 @@
       { rotulo: 'Ao menos 1 parada marcada', ok: pontosRotaAtual.some(function(p){ return p.parada; }) },
       { rotulo: 'Escola vinculada', ok: escolasVinculadasRota.size > 0 },
       { rotulo: 'Aluno vinculado', ok: qtdAlunosTotal > 0 },
+      { rotulo: 'Lotação dentro do limite', ok: obterVagasRota() > 0 && qtdAlunosTotal <= obterVagasRota() },
       { rotulo: 'Nome da rota preenchido', ok: !!document.getElementById('nomeRotaAtual').value.trim() }
     ];
     document.getElementById('checklistProgressoRota').innerHTML = itens.map(function(item){
@@ -6196,6 +6684,8 @@
   function atualizarMetaRota(){
     atualizarAvisoVagas();
     atualizarChecklistProgresso();
+    try { recalcularHorariosAutomaticos(); } catch(erro){ console.error('Erro ao calcular horários:', erro); }
+    try { atualizarAnalisesDoTrajeto(); } catch(erro){ console.error('Erro nas análises do trajeto:', erro); }
     var metaEl = document.getElementById('metaRotaMapa');
     if(pontosRotaAtual.length < 2){
       metaEl.textContent = pontosRotaAtual.length === 1
@@ -7011,18 +7501,740 @@
   });
 
   // ---------- SIMULAR HORÁRIOS (com base no horário de início e na duração de cada trecho) ----------
-  document.getElementById('btnSimularHorarios').addEventListener('click', function(){
+
+  // ================= VIAS PRINCIPAIS (Overpass / OpenStreetMap) =================
+  var CHAVE_CACHE_VIAS = 'viasPrincipaisAnchietaV1';
+  var BBOX_ANCHIETA = { s: -20.98, w: -40.90, n: -20.50, e: -40.45 };   // caixa aproximada do município
+  var viasPrincipais = null;            // { ways: [Float array [lat,lng,lat,lng...]], grade: {} }
+  var carregandoVias = null;
+  var camadaViasPrincipais = null;
+  var TAM_CELULA_VIA = 0.002;           // ~220 m
+
+  function chaveCelula(lat, lng){ return Math.floor(lat / TAM_CELULA_VIA) + '_' + Math.floor(lng / TAM_CELULA_VIA); }
+  function construirGradeVias(ways){
+    var grade = {};
+    ways.forEach(function(w, iw){
+      for(var k = 0; k + 3 < w.length; k += 2){
+        var la1 = w[k], ln1 = w[k + 1], la2 = w[k + 2], ln2 = w[k + 3];
+        var c1a = Math.floor(Math.min(la1, la2) / TAM_CELULA_VIA), c1b = Math.floor(Math.max(la1, la2) / TAM_CELULA_VIA);
+        var c2a = Math.floor(Math.min(ln1, ln2) / TAM_CELULA_VIA), c2b = Math.floor(Math.max(ln1, ln2) / TAM_CELULA_VIA);
+        if((c1b - c1a + 1) * (c2b - c2a + 1) > 60){ continue; }
+        for(var a = c1a; a <= c1b; a++){ for(var b = c2a; b <= c2b; b++){
+          var chave = a + '_' + b;
+          (grade[chave] = grade[chave] || []).push([la1, ln1, la2, ln2]);
+        } }
+      }
+    });
+    return grade;
+  }
+  function definirViasPrincipais(ways){
+    viasPrincipais = { ways: ways, grade: construirGradeVias(ways) };
+  }
+  function atualizarStatusVias(texto){
+    var el = document.getElementById('statusViasPrincipais');
+    if(!texto){ el.style.display = 'none'; return; }
+    el.textContent = texto; el.style.display = 'block';
+  }
+
+  function carregarViasPrincipais(){
+    if(viasPrincipais){ return Promise.resolve(true); }
+    if(carregandoVias){ return carregandoVias; }
+    try {
+      var salvo = JSON.parse(localStorage.getItem(CHAVE_CACHE_VIAS) || 'null');
+      if(salvo && salvo.ways && salvo.t && (Date.now() - salvo.t) < 30 * 86400000){
+        definirViasPrincipais(salvo.ways);
+        atualizarStatusVias('✅ Vias principais carregadas do cache deste navegador (' + salvo.ways.length + ' vias).');
+        return Promise.resolve(true);
+      }
+    } catch(erro){ /* cache inválido: busca de novo */ }
+    atualizarStatusVias('⏳ Baixando as vias principais de Anchieta (OpenStreetMap)… só na primeira vez.');
+    var consulta = '[out:json][timeout:90];way["highway"~"^(trunk|primary|secondary|tertiary)$"](' + BBOX_ANCHIETA.s + ',' + BBOX_ANCHIETA.w + ',' + BBOX_ANCHIETA.n + ',' + BBOX_ANCHIETA.e + ');out geom;';
+    carregandoVias = fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'data=' + encodeURIComponent(consulta)
+    }).then(function(resp){ return resp.json(); }).then(function(dados){
+      var ways = [];
+      (dados.elements || []).forEach(function(el){
+        if(!el.geometry || el.geometry.length < 2){ return; }
+        var flat = [];
+        el.geometry.forEach(function(g){ flat.push(Math.round(g.lat * 100000) / 100000, Math.round(g.lon * 100000) / 100000); });
+        ways.push(flat);
+      });
+      if(!ways.length){ throw new Error('nenhuma via retornada'); }
+      definirViasPrincipais(ways);
+      try { localStorage.setItem(CHAVE_CACHE_VIAS, JSON.stringify({ t: Date.now(), ways: ways })); }
+      catch(erro){ console.warn('Sem espaço para guardar o cache das vias (segue só em memória).'); }
+      atualizarStatusVias('✅ ' + ways.length + ' vias principais carregadas.');
+      carregandoVias = null;
+      return true;
+    }).catch(function(erro){
+      console.error('Erro ao baixar vias principais:', erro);
+      atualizarStatusVias('⚠️ Não consegui baixar as vias principais agora. Tente de novo em instantes.');
+      carregandoVias = null;
+      return false;
+    });
+    return carregandoVias;
+  }
+
+  // ponto mais próximo de uma via principal (em metros, projeção local) dentro de maxM
+  function pontoMaisProximoViaPrincipal(lat, lng, maxM){
+    if(!viasPrincipais){ return null; }
+    var kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;
+    var anelMax = Math.ceil(maxM / 200) + 1;
+    var ca = Math.floor(lat / TAM_CELULA_VIA), cb = Math.floor(lng / TAM_CELULA_VIA);
+    var melhor = null;
+    for(var a = ca - anelMax; a <= ca + anelMax; a++){
+      for(var b = cb - anelMax; b <= cb + anelMax; b++){
+        var segs = viasPrincipais.grade[a + '_' + b];
+        if(!segs){ continue; }
+        for(var i = 0; i < segs.length; i++){
+          var sg = segs[i];
+          var x1 = (sg[1] - lng) * kx, y1 = (sg[0] - lat) * ky, x2 = (sg[3] - lng) * kx, y2 = (sg[2] - lat) * ky;
+          var dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
+          var t = len2 ? Math.max(0, Math.min(1, -(x1 * dx + y1 * dy) / len2)) : 0;
+          var px = x1 + t * dx, py = y1 + t * dy, d = Math.sqrt(px * px + py * py);
+          if(!melhor || d < melhor.dist){ melhor = { dist: d, lat: lat + py / ky, lng: lng + px / kx }; }
+        }
+      }
+    }
+    return (melhor && melhor.dist <= maxM) ? melhor : null;
+  }
+
+  function soViasPrincipaisAtivo(){ return document.getElementById('chkSoViasPrincipais').checked; }
+
+  function renderizarViasPrincipaisNoMapa(){
+    if(!mapaRotas){ return; }
+    if(camadaViasPrincipais){ mapaRotas.removeLayer(camadaViasPrincipais); camadaViasPrincipais = null; }
+    if(!document.getElementById('chkMostrarViasPrincipais').checked || !viasPrincipais){ return; }
+    var renderer = L.canvas({ padding: 0.3 });
+    var grupo = L.layerGroup();
+    viasPrincipais.ways.forEach(function(w){
+      var pts = [];
+      for(var k = 0; k + 1 < w.length; k += 2){ pts.push([w[k], w[k + 1]]); }
+      L.polyline(pts, { color: '#2563EB', weight: 3, opacity: 0.55, interactive: false, renderer: renderer }).addTo(grupo);
+    });
+    grupo.addTo(mapaRotas);
+    camadaViasPrincipais = grupo;
+    grupo.eachLayer(function(l){ if(l.bringToBack){ l.bringToBack(); } });
+  }
+
+  document.getElementById('chkMostrarViasPrincipais').addEventListener('change', function(){
+    if(this.checked && !viasPrincipais){
+      carregarViasPrincipais().then(renderizarViasPrincipaisNoMapa);
+    } else { renderizarViasPrincipaisNoMapa(); }
+  });
+  document.getElementById('chkSoViasPrincipais').addEventListener('change', function(){
+    marcarAlteracoesNaoSalvas();
+    if(this.checked && !viasPrincipais){
+      carregarViasPrincipais().then(function(){ ultimaAnaliseViasRef = null; atualizarMetaRota(); });
+    } else { ultimaAnaliseViasRef = null; atualizarMetaRota(); }
+  });
+
+  // clique/arraste "grudando" na via principal quando o modo está ativo
+  function ajustarPosicaoSeSoVias(latlng, aoPronto){
+    if(!soViasPrincipaisAtivo()){ aoPronto({ lat: latlng.lat, lng: latlng.lng }); return; }
+    function resolver(){
+      var snap = pontoMaisProximoViaPrincipal(latlng.lat, latlng.lng, 300);
+      if(!snap){ mostrarAviso('Nenhuma via principal a menos de 300 m daqui. Aproxime o clique de uma via azul (ative "Mostrar vias principais") ou desligue o modo "só vias principais".'); return; }
+      aoPronto({ lat: snap.lat, lng: snap.lng });
+    }
+    if(viasPrincipais){ resolver(); return; }
+    mostrarAviso('Carregando as vias principais… clique de novo em instantes.');
+    carregarViasPrincipais().then(function(ok){ if(!ok){ mostrarAviso('Não foi possível carregar as vias principais. Desligue o modo ou tente de novo.'); } });
+  }
+
+  // trechos do trajeto que passam por ruas locais
+  var camadaTrechosLocais = null;
+  var ultimaAnaliseViasRef = null;
+  function analisarTrechosLocaisRota(){
+    var banner = document.getElementById('bannerViasLocais');
+    if(camadaTrechosLocais && mapaRotas){ mapaRotas.removeLayer(camadaTrechosLocais); camadaTrechosLocais = null; }
+    if(!soViasPrincipaisAtivo() || !viasPrincipais || !resumoRotaAtual || !resumoRotaAtual.coordenadas){ banner.style.display = 'none'; return; }
+    var coords = resumoRotaAtual.coordenadas;
+    var grupo = L.layerGroup(), atual = [], totalLocal = 0, totalGeral = 0;
+    function fecharTrecho(){
+      if(atual.length > 1){ L.polyline(atual, { color: '#7C3AED', weight: 6, opacity: 0.9, dashArray: '2 9', lineCap: 'round', interactive: false }).addTo(grupo); }
+      atual = [];
+    }
+    for(var i = 0; i + 1 < coords.length; i++){
+      var a = coords[i], b = coords[i + 1];
+      var dseg = distanciaMetros(a[0], a[1], b[0], b[1]);
+      totalGeral += dseg;
+      var snap = pontoMaisProximoViaPrincipal((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 35);
+      if(!snap){
+        totalLocal += dseg;
+        if(!atual.length){ atual.push(a); }
+        atual.push(b);
+      } else { fecharTrecho(); }
+    }
+    fecharTrecho();
+    grupo.addTo(mapaRotas);
+    camadaTrechosLocais = grupo;
+    if(totalLocal >= 30){
+      banner.textContent = '⚠️ ' + Math.round(totalLocal) + ' m do trajeto passam por ruas locais (' + Math.round(totalLocal / Math.max(totalGeral, 1) * 100) + '% do percurso) — trechos tracejados em roxo.';
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  // ================= RETORNOS (inversão de sentido no trajeto) =================
+  var camadaRetornos = null;
+  function anguloEntreRumos(a, b){ var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+  function rumoGraus(p, q){
+    var y = Math.sin((q[1] - p[1]) * Math.PI / 180) * Math.cos(q[0] * Math.PI / 180);
+    var x = Math.cos(p[0] * Math.PI / 180) * Math.sin(q[0] * Math.PI / 180) - Math.sin(p[0] * Math.PI / 180) * Math.cos(q[0] * Math.PI / 180) * Math.cos((q[1] - p[1]) * Math.PI / 180);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  function detectarRetornos(coords){
+    if(!coords || coords.length < 3){ return []; }
+    var amostra = [coords[0]];
+    for(var i = 1; i < coords.length; i++){
+      var ult = amostra[amostra.length - 1];
+      if(distanciaMetros(ult[0], ult[1], coords[i][0], coords[i][1]) >= 20){ amostra.push(coords[i]); }
+    }
+    var fimRota = coords[coords.length - 1], inicioRota = coords[0];
+    var achados = [];
+    for(var k = 1; k + 1 < amostra.length; k++){
+      var ang = anguloEntreRumos(rumoGraus(amostra[k - 1], amostra[k]), rumoGraus(amostra[k], amostra[k + 1]));
+      if(ang < 150){ continue; }
+      var pt = amostra[k];
+      if(distanciaMetros(pt[0], pt[1], inicioRota[0], inicioRota[1]) < 40 || distanciaMetros(pt[0], pt[1], fimRota[0], fimRota[1]) < 40){ continue; }
+      var anterior = achados[achados.length - 1];
+      if(anterior && distanciaMetros(anterior.lat, anterior.lng, pt[0], pt[1]) < 60){ continue; }
+      achados.push({ lat: pt[0], lng: pt[1], angulo: Math.round(ang) });
+    }
+    return achados;
+  }
+  function atualizarRetornosRota(){
+    if(camadaRetornos && mapaRotas){ mapaRotas.removeLayer(camadaRetornos); camadaRetornos = null; }
+    var texto = document.getElementById('textoRetornosRota');
+    var lista = document.getElementById('listaRetornosRota');
+    var resumo = document.getElementById('resumoViasRetornos');
+    var retornos = (resumoRotaAtual && resumoRotaAtual.coordenadas) ? detectarRetornos(resumoRotaAtual.coordenadas) : [];
+    lista._itens = retornos;
+    if(!retornos.length){
+      texto.textContent = resumoRotaAtual ? 'Nenhum retorno detectado no trajeto.' : 'Trace o trajeto para detectar retornos.';
+      lista.innerHTML = '';
+      resumo.textContent = '🛣️ Vias principais e retornos';
+      return;
+    }
+    var grupo = L.layerGroup();
+    retornos.forEach(function(r){
+      L.marker([r.lat, r.lng], { icon: L.divIcon({ html: '<div class="pino-retorno">⚠️ Retorno</div>', className: '', iconSize: [78, 22], iconAnchor: [39, 11] }), interactive: false, keyboard: false }).addTo(grupo);
+    });
+    grupo.addTo(mapaRotas);
+    camadaRetornos = grupo;
+    texto.textContent = retornos.length + ' retorno' + (retornos.length === 1 ? '' : 's') + ' no trajeto — avalie se o veículo consegue manobrar.';
+    resumo.textContent = '🛣️ Vias principais e retornos (⚠️ ' + retornos.length + ')';
+    lista.innerHTML = retornos.map(function(r, i){
+      return '<div class="item-nao-atendido"><div><button type="button" class="nome-nao-atendido" data-i="' + i + '">⚠️ Retorno ' + (i + 1) + '</button><small>inversão de ~' + r.angulo + '° · ' + r.lat.toFixed(5) + ', ' + r.lng.toFixed(5) + '</small></div></div>';
+    }).join('');
+  }
+  document.getElementById('listaRetornosRota').addEventListener('click', function(e){
+    var b = e.target.closest('.nome-nao-atendido');
+    if(!b || !mapaRotas){ return; }
+    var it = this._itens && this._itens[parseInt(b.getAttribute('data-i'), 10)];
+    if(it){ mapaRotas.setView([it.lat, it.lng], Math.max(mapaRotas.getZoom(), 17)); }
+  });
+
+  function atualizarAnalisesDoTrajeto(){
+    if(ultimaAnaliseViasRef === resumoRotaAtual && ultimaAnaliseViasModo === soViasPrincipaisAtivo()){ return; }
+    ultimaAnaliseViasRef = resumoRotaAtual;
+    ultimaAnaliseViasModo = soViasPrincipaisAtivo();
+    try { analisarTrechosLocaisRota(); } catch(erro){ console.error('Erro ao analisar vias locais:', erro); }
+    try { atualizarRetornosRota(); } catch(erro){ console.error('Erro ao detectar retornos:', erro); }
+  }
+  var ultimaAnaliseViasModo = null;
+
+  // ================= PENDÊNCIAS DE LOCALIZAÇÃO =================
+  var CHAVE_CACHE_RUA = 'distanciaRuaAlunosV1';
+  var LIMITE_DISTANCIA_RUA_M = 300;
+  var cacheDistRua = {};
+  try { cacheDistRua = JSON.parse(localStorage.getItem(CHAVE_CACHE_RUA) || '{}') || {}; } catch(erro){ cacheDistRua = {}; }
+  function persistirCacheRua(){ try { localStorage.setItem(CHAVE_CACHE_RUA, JSON.stringify(cacheDistRua)); } catch(erro){ /* segue em memória */ } }
+  function chaveRuaAluno(r, lat, lng){ return r.id + '|' + lat.toFixed(5) + ',' + lng.toFixed(5); }
+  function normalizarChaveResponsavel(r){
+    var tel = String(r.telResp || '').replace(/\D/g, '');
+    return tel || String(r.nomeResp || '').trim().toUpperCase();
+  }
+
+  function calcularPendenciasLocalizacao(){
+    var mapaPend = {};
+    function add(r, motivo){ (mapaPend[r.id] = mapaPend[r.id] || { r: r, motivos: [] }).motivos.push(motivo); }
+    var porCoord = {};
+    registrosCache.forEach(function(r){
+      var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
+      if(lat === null || lng === null){ add(r, 'Sem coordenadas válidas'); return; }
+      if(lat < BBOX_ANCHIETA.s || lat > BBOX_ANCHIETA.n || lng < BBOX_ANCHIETA.w || lng > BBOX_ANCHIETA.e){
+        add(r, 'Fora dos limites do município de Anchieta');
+      }
+      var d = cacheDistRua[chaveRuaAluno(r, lat, lng)];
+      if(typeof d === 'number' && d > LIMITE_DISTANCIA_RUA_M){
+        add(r, 'A ' + Math.round(d) + ' m da rua mais próxima (limite ' + LIMITE_DISTANCIA_RUA_M + ' m) — possível ponto na água ou fora de área mapeada');
+      }
+      var ch = lat.toFixed(6) + ',' + lng.toFixed(6);
+      (porCoord[ch] = porCoord[ch] || []).push(r);
+    });
+    Object.keys(porCoord).forEach(function(ch){
+      var grupo = porCoord[ch];
+      if(grupo.length < 2){ return; }
+      grupo.forEach(function(r){
+        var chaveR = normalizarChaveResponsavel(r);
+        var outros = grupo.filter(function(o){ return o !== r && normalizarChaveResponsavel(o) !== chaveR; });
+        if(outros.length){
+          add(r, 'Mesma coordenada de ' + outros.slice(0, 2).map(function(o){ return o.nomeAluno; }).join(', ') + (outros.length > 2 ? ' e mais ' + (outros.length - 2) : '') + ' (responsável diferente)');
+        }
+      });
+    });
+    return mapaPend;
+  }
+  var pendenciasAtuais = {};
+  function obterIdsPendencia(){
+    pendenciasAtuais = calcularPendenciasLocalizacao();
+    return new Set(Object.keys(pendenciasAtuais));
+  }
+  // alunos da escola/turno da rota que podem entrar em sugestões automáticas (sem pendência de localização)
+  function obterAlunosParaSugestao(){
+    var pend = obterIdsPendencia();
+    var todos = obterAlunosFiltradosPorEscolaTurnoRota();
+    var ok = todos.filter(function(r){ return !pend.has(r.id); });
+    var aviso = document.getElementById('avisoPendenciasRota');
+    var excluidos = todos.length - ok.length;
+    if(excluidos > 0){
+      aviso.textContent = '⚠️ ' + excluidos + ' aluno' + (excluidos === 1 ? '' : 's') + ' com pendência de localização ' + (excluidos === 1 ? 'ficou' : 'ficaram') + ' fora das sugestões automáticas até serem corrigidos (veja "Pendências de localização").';
+      aviso.style.display = 'block';
+    } else { aviso.style.display = 'none'; }
+    return ok;
+  }
+
+  var pinoPendencia = null;
+  function renderizarPainelPendencias(){
+    var lista = document.getElementById('listaPendenciasLocalizacao');
+    if(!lista){ return; }
+    obterIdsPendencia();
+    var itens = Object.keys(pendenciasAtuais).map(function(id){ return pendenciasAtuais[id]; });
+    itens.sort(function(a, b){ return (a.r.nomeAluno || '').localeCompare(b.r.nomeAluno || ''); });
+    var verificados = Object.keys(cacheDistRua).length;
+    document.getElementById('contagemPendencias').textContent = itens.length
+      ? (itens.length + ' cadastro' + (itens.length === 1 ? '' : 's') + ' com localização suspeita · ' + verificados + ' pino(s) já checados contra as ruas')
+      : ('Nenhuma pendência encontrada · ' + verificados + ' pino(s) checados contra as ruas. Use "Verificar distância às ruas" para checar os demais.');
+    lista._itens = itens;
+    lista.innerHTML = itens.slice(0, 300).map(function(x, i){
+      return '<div class="item-pendencia"><div><strong>' + escapeHtml(x.r.nomeAluno) + '</strong><small>' + escapeHtml(x.r.escola) + ' · ' + escapeHtml(x.r.turno) + '</small>' +
+        x.motivos.map(function(m){ return '<span class="motivo-pendencia">• ' + escapeHtml(m) + '</span>'; }).join('') + '</div>' +
+        '<button type="button" class="btn-mapa btn-ver-pendencia" data-i="' + i + '">📍 Ver no mapa</button></div>';
+    }).join('') + (itens.length > 300 ? '<p class="texto-auto-horario">… e mais ' + (itens.length - 300) + '.</p>' : '');
+  }
+
+  document.getElementById('listaPendenciasLocalizacao').addEventListener('click', function(e){
+    var b = e.target.closest('.btn-ver-pendencia');
+    if(!b){ return; }
+    var item = this._itens && this._itens[parseInt(b.getAttribute('data-i'), 10)];
+    if(!item){ return; }
+    inicializarMapaRotas();
+    var r = item.r, lat = paraNumero(r.lat), lng = paraNumero(r.lng);
+    if(pinoPendencia){ mapaRotas.removeLayer(pinoPendencia); pinoPendencia = null; }
+    if(lat === null || lng === null){
+      mostrarAviso('Este cadastro não tem coordenadas. Edite o cadastro na lista de alunos para informar o endereço.');
+      return;
+    }
+    mapaRotas.setView([lat, lng], 17);
+    var editavel = usuarioPodeEditar();
+    pinoPendencia = L.marker([lat, lng], { draggable: editavel, title: r.nomeAluno }).addTo(mapaRotas)
+      .bindPopup('<b>' + escapeHtml(r.nomeAluno) + '</b><br>' + escapeHtml(item.motivos.join('; ')) + (editavel ? '<br><i>Arraste o pino para corrigir.</i>' : '')).openPopup();
+    pinoPendencia.on('dragend', function(){
+      var nova = pinoPendencia.getLatLng();
+      var deslocamento = Math.round(distanciaMetros(lat, lng, nova.lat, nova.lng));
+      abrirModalDecisao({
+        titulo: 'Corrigir localização',
+        html: '<p style="margin:0;">Mover <b>' + escapeHtml(r.nomeAluno) + '</b> para a nova posição (' + deslocamento + ' m da original)?</p><p style="margin:8px 0 0;font-size:12px;color:var(--texto-suave);">A alteração é gravada na planilha e registrada no log de auditoria.</p>',
+        opcoes: [
+          { rotulo: 'Salvar nova localização', classe: 'principal', valor: 'salvar' },
+          { rotulo: 'Cancelar', classe: 'secundario', valor: 'cancelar' }
+        ]
+      }, function(escolha){
+        if(escolha !== 'salvar'){ pinoPendencia.setLatLng([lat, lng]); return; }
+        var atualizado = Object.assign({}, r, { lat: nova.lat, lng: nova.lng, acao: 'editar', chaveAdmin: SENHA_ADMIN, token: (obterSessaoAdmin() || {}).token || '' });
+        enviarAcaoAdmin(atualizado, function(){
+          r.lat = nova.lat; r.lng = nova.lng;
+          registrarAcaoLog('corrigir_localizacao', 'Aluno "' + r.nomeAluno + '" (ID ' + r.id + ') movido ' + deslocamento + ' m');
+          mostrarAviso('Localização atualizada.', 'sucesso');
+          if(pinoPendencia){ mapaRotas.removeLayer(pinoPendencia); pinoPendencia = null; }
+          renderizarPainelPendencias();
+          renderizarTodosAlunosNoMapaRotas();
+        }, function(){ pinoPendencia.setLatLng([lat, lng]); });
+      });
+    });
+    document.getElementById('mapaRotas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // verifica a distância de cada pino até a rua mais próxima (OSRM nearest), com cache e fila
+  var verificandoRuas = false;
+  document.getElementById('btnVerificarRuasAlunos').addEventListener('click', function(){
+    if(verificandoRuas){ return; }
+    var fila = [];
+    registrosCache.forEach(function(r){
+      var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
+      if(lat === null || lng === null){ return; }
+      if(typeof cacheDistRua[chaveRuaAluno(r, lat, lng)] !== 'number'){ fila.push({ r: r, lat: lat, lng: lng }); }
+    });
+    var status = document.getElementById('statusVerificacaoRuas');
+    if(!fila.length){ status.style.display = 'inline'; status.textContent = '✅ Todos os pinos já foram checados.'; return; }
+    verificandoRuas = true;
+    var total = fila.length, feitos = 0, falhas = 0, indice = 0, ativos = 0;
+    var botao = this; botao.disabled = true;
+    function atualizar(){ status.style.display = 'inline'; status.textContent = '⏳ ' + feitos + ' de ' + total + (falhas ? ' (' + falhas + ' falhas)' : ''); }
+    atualizar();
+    function seguir(){
+      if(indice >= fila.length && ativos === 0){
+        persistirCacheRua(); verificandoRuas = false; botao.disabled = false;
+        status.textContent = falhas ? ('⚠️ Terminou com ' + falhas + ' falhas — rode de novo para repetir só o que faltou.') : '✅ Verificação concluída.';
+        renderizarPainelPendencias();
+        return;
+      }
+      while(ativos < 3 && indice < fila.length){
+        (function(t){
+          ativos++;
+          fetch('https://router.project-osrm.org/nearest/v1/driving/' + t.lng + ',' + t.lat + '?number=1')
+            .then(function(resp){ return resp.json(); })
+            .then(function(d){
+              var w = d && d.waypoints && d.waypoints[0];
+              if(!w || typeof w.distance !== 'number'){ throw new Error('sem waypoint'); }
+              cacheDistRua[chaveRuaAluno(t.r, t.lat, t.lng)] = w.distance;
+            })
+            .catch(function(){ falhas++; })
+            .then(function(){ ativos--; feitos++; atualizar(); if(feitos % 25 === 0){ persistirCacheRua(); renderizarPainelPendencias(); } seguir(); });
+        })(fila[indice++]);
+      }
+    }
+    seguir();
+  });
+
+  // ================= GERAR ROTA SUGERIDA =================
+  var COR_PROPOSTAS = ['#EA580C', '#2563EB', '#7C3AED', '#0D9488', '#DB2777', '#CA8A04'];
+  var propostasRota = [];
+  var camadaPropostas = null;
+  var propostaEmAjuste = null;
+
+  function limparPropostasRota(){
+    if(camadaPropostas && mapaRotas){ mapaRotas.removeLayer(camadaPropostas); }
+    camadaPropostas = null; propostasRota = []; propostaEmAjuste = null;
+    document.getElementById('propostasRotaGerada').innerHTML = '';
+  }
+
+  function custoCaminho(pts){
+    var c = 0;
+    for(var i = 0; i + 1 < pts.length; i++){ c += distanciaMetros(pts[i].lat, pts[i].lng, pts[i + 1].lat, pts[i + 1].lng); }
+    return c;
+  }
+  // vizinho mais próximo + 2-opt; primeiro (mais longe da escola) e último (escola) ficam fixos
+  function ordenarParadasIda(clusters, escola){
+    if(clusters.length <= 1){ return clusters.slice(); }
+    var restantes = clusters.slice();
+    restantes.sort(function(a, b){ return distanciaMetros(b.stop.lat, b.stop.lng, escola.lat, escola.lng) - distanciaMetros(a.stop.lat, a.stop.lng, escola.lat, escola.lng); });
+    var rota = [restantes.shift()];
+    while(restantes.length){
+      var ult = rota[rota.length - 1], melhor = 0, menor = Infinity;
+      for(var i = 0; i < restantes.length; i++){
+        var d = distanciaMetros(ult.stop.lat, ult.stop.lng, restantes[i].stop.lat, restantes[i].stop.lng);
+        if(d < menor){ menor = d; melhor = i; }
+      }
+      rota.push(restantes.splice(melhor, 1)[0]);
+    }
+    function pontosDe(arr){ return arr.map(function(c){ return c.stop; }).concat([escola]); }
+    var melhorou = true, voltas = 0;
+    while(melhorou && voltas < 50){
+      melhorou = false; voltas++;
+      for(var i = 1; i < rota.length - 1; i++){
+        for(var j = i + 1; j < rota.length; j++){
+          var cand = rota.slice(0, i).concat(rota.slice(i, j + 1).reverse(), rota.slice(j + 1));
+          if(custoCaminho(pontosDe(cand)) + 1 < custoCaminho(pontosDe(rota))){ rota = cand; melhorou = true; }
+        }
+      }
+    }
+    return rota;
+  }
+
+  function refinarClusters(clusters, raio){
+    var saida = [];
+    clusters.forEach(function(c){
+      var longe = c.alunos.some(function(r){ return distanciaMetros(c.lat, c.lng, paraNumero(r.lat), paraNumero(r.lng)) > raio; });
+      if(!longe){ saida.push(c); return; }
+      var pendentes = c.alunos.slice();
+      while(pendentes.length){
+        var lider = pendentes[0], llat = paraNumero(lider.lat), llng = paraNumero(lider.lng);
+        var membros = pendentes.filter(function(r){ return distanciaMetros(llat, llng, paraNumero(r.lat), paraNumero(r.lng)) <= raio; });
+        pendentes = pendentes.filter(function(r){ return membros.indexOf(r) === -1; });
+        var sl = 0, sg = 0;
+        membros.forEach(function(r){ sl += paraNumero(r.lat); sg += paraNumero(r.lng); });
+        saida.push({ lat: sl / membros.length, lng: sg / membros.length, alunos: membros });
+      }
+    });
+    return saida;
+  }
+
+  function dividirPorSetor(clusters, escola, vagas){
+    var total = clusters.reduce(function(a, c){ return a + c.alunos.length; }, 0);
+    if(!vagas || total <= vagas){ return [clusters]; }
+    var comAng = clusters.map(function(c){
+      return { c: c, ang: Math.atan2(c.stop.lat - escola.lat, c.stop.lng - escola.lng) };
+    }).sort(function(a, b){ return a.ang - b.ang; });
+    // começa a varredura no maior vão angular, para não cortar um bairro contínuo ao meio
+    var maiorVao = -1, inicio = 0;
+    for(var i = 0; i < comAng.length; i++){
+      var prox = comAng[(i + 1) % comAng.length];
+      var vao = (prox.ang - comAng[i].ang + 2 * Math.PI) % (2 * Math.PI);
+      if(vao > maiorVao){ maiorVao = vao; inicio = (i + 1) % comAng.length; }
+    }
+    var ordem = comAng.slice(inicio).concat(comAng.slice(0, inicio));
+    var grupos = [[]], ocupacao = 0;
+    ordem.forEach(function(x){
+      var n = x.c.alunos.length;
+      if(ocupacao + n > vagas && grupos[grupos.length - 1].length){ grupos.push([]); ocupacao = 0; }
+      grupos[grupos.length - 1].push(x.c); ocupacao += n;
+    });
+    return grupos;
+  }
+
+  function nomeLetra(i){ return String.fromCharCode(65 + i); }
+
+  function desenharPropostasRota(){
+    if(camadaPropostas && mapaRotas){ mapaRotas.removeLayer(camadaPropostas); }
+    camadaPropostas = L.layerGroup().addTo(mapaRotas);
+    propostasRota.forEach(function(pr, ip){
+      var cor = COR_PROPOSTAS[ip % COR_PROPOSTAS.length];
+      var seq = pr.sentido === 'VOLTA' ? [pr.escola].concat(pr.paradas.map(function(c){ return c.stop; })) : pr.paradas.map(function(c){ return c.stop; }).concat([pr.escola]);
+      var linha = pr.rotaReal || seq.map(function(q){ return [q.lat, q.lng]; });
+      L.polyline(linha, { color: cor, weight: 4, opacity: 0.9, dashArray: '8 8', interactive: false }).addTo(camadaPropostas);
+      pr.paradas.forEach(function(c, ic){
+        var m = L.marker([c.stop.lat, c.stop.lng], {
+          draggable: propostaEmAjuste === ip, keyboard: false,
+          icon: L.divIcon({ html: '<div class="pino-proposta" style="background:' + cor + ';">' + (ic + 1) + '</div>', className: '', iconSize: [22, 22], iconAnchor: [11, 11] })
+        }).bindTooltip(pr.nome + ' · parada ' + (ic + 1) + ' · ' + c.alunos.length + ' aluno' + (c.alunos.length === 1 ? '' : 's'), { direction: 'top', offset: [0, -10] }).addTo(camadaPropostas);
+        if(propostaEmAjuste === ip){
+          m.on('dragend', function(){
+            var pos = m.getLatLng();
+            c.stop = { lat: pos.lat, lng: pos.lng };
+            calcularTrajetoProposta(pr, ip);
+          });
+        }
+      });
+    });
+  }
+
+  function calcularTrajetoProposta(pr, ip){
+    var seq = pr.sentido === 'VOLTA' ? [pr.escola].concat(pr.paradas.map(function(c){ return c.stop; })) : pr.paradas.map(function(c){ return c.stop; }).concat([pr.escola]);
+    pr.rotaReal = null;
+    desenharPropostasRota();
+    if(seq.length < 2){ return Promise.resolve(); }
+    var coordsStr = seq.map(function(q){ return q.lng + ',' + q.lat; }).join(';');
+    return fetch('https://router.project-osrm.org/route/v1/driving/' + coordsStr + '?overview=full&geometries=geojson')
+      .then(function(resp){ return resp.json(); })
+      .then(function(d){
+        var r = d && d.routes && d.routes[0];
+        if(!r){ return; }
+        pr.rotaReal = r.geometry.coordinates.map(function(c){ return [c[1], c[0]]; });
+        pr.distanciaKm = r.distance / 1000; pr.tempoMin = r.duration / 60;
+        desenharPropostasRota();
+        renderizarCartoesPropostas();
+      }).catch(function(erro){ console.error('Prévia sem rota real:', erro); });
+  }
+
+  function renderizarCartoesPropostas(){
+    var el = document.getElementById('propostasRotaGerada');
+    if(!propostasRota.length){ el.innerHTML = ''; return; }
+    el.innerHTML = propostasRota.map(function(pr, i){
+      var alunos = pr.paradas.reduce(function(a, c){ return a + c.alunos.length; }, 0);
+      var vagas = obterVagasRota();
+      var extra = pr.distanciaKm ? (' · ' + pr.distanciaKm.toFixed(1) + ' km · ~' + Math.round(pr.tempoMin) + ' min') : ' · calculando o caminho…';
+      return '<div class="card-proposta-rota" style="border-left:5px solid ' + COR_PROPOSTAS[i % COR_PROPOSTAS.length] + ';">' +
+        '<h5>' + escapeHtml(pr.nome) + '</h5>' +
+        '<div>' + pr.paradas.length + ' parada' + (pr.paradas.length === 1 ? '' : 's') + ' · ' + alunos + ' aluno' + (alunos === 1 ? '' : 's') + extra + '</div>' +
+        (vagas && alunos > vagas ? '<div style="color:var(--erro);font-weight:700;">⚠️ Passa das ' + vagas + ' vagas (um único bairro maior que o veículo)</div>' : '') +
+        (pr.avisoVias ? '<div style="color:#8A5200;">' + escapeHtml(pr.avisoVias) + '</div>' : '') +
+        '<div class="acoes-proposta">' +
+          '<button type="button" class="btn-confirmar-sugestao" data-i="' + i + '" data-acao="aplicar">✅ Aplicar</button>' +
+          '<button type="button" class="btn-mapa" data-i="' + i + '" data-acao="ajustar">' + (propostaEmAjuste === i ? '✔️ Terminar ajuste' : '✏️ Ajustar') + '</button>' +
+          '<button type="button" class="btn-descartar-sugestao" data-i="' + i + '" data-acao="descartar">✕ Descartar</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function aplicarPropostaRota(i){
+    var pr = propostasRota[i];
+    if(!pr){ return; }
+    salvarEstadoRotaParaUndo();
+    sairDosModosDeFerramenta();
+    var pontos = pr.paradas.map(function(c){
+      return { lat: c.stop.lat, lng: c.stop.lng, parada: true, nomeParada: '', alunos: c.alunos.map(function(r){ return r.id; }) };
+    });
+    var ponto_escola = { lat: pr.escola.lat, lng: pr.escola.lng, parada: false, nomeParada: '' };
+    pontosRotaAtual = pr.sentido === 'VOLTA' ? [ponto_escola].concat(pontos) : pontos.concat([ponto_escola]);
+    if(!document.getElementById('nomeRotaAtual').value.trim()){
+      document.getElementById('nomeRotaAtual').value = pr.nome + ' – ' + pr.escolaNome + (turnosVinculadosRota.size ? ' – ' + Array.from(turnosVinculadosRota).join('/') : '');
+    }
+    if(pr.sentido && !document.getElementById('sentidoRota').value){ document.getElementById('sentidoRota').value = pr.sentido; }
+    indicePainelAlunosAberto = null;
+    redesenharPontosRota();
+    calcularRotaOSRM();
+    marcarAlteracoesNaoSalvas();
+    propostasRota.splice(i, 1);
+    propostaEmAjuste = null;
+    desenharPropostasRota();
+    renderizarCartoesPropostas();
+    mostrarAviso('Proposta aplicada ao editor. Revise e use "Salvar rota" quando estiver bom.', 'sucesso');
+  }
+
+  document.getElementById('propostasRotaGerada').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-acao]');
+    if(!b){ return; }
+    var i = parseInt(b.getAttribute('data-i'), 10), acao = b.getAttribute('data-acao');
+    if(acao === 'descartar'){
+      propostasRota.splice(i, 1);
+      propostaEmAjuste = null;
+      desenharPropostasRota(); renderizarCartoesPropostas();
+    } else if(acao === 'ajustar'){
+      propostaEmAjuste = (propostaEmAjuste === i) ? null : i;
+      desenharPropostasRota(); renderizarCartoesPropostas();
+    } else if(acao === 'aplicar'){
+      if(pontosRotaAtual.length){
+        abrirModalDecisao({
+          titulo: 'Substituir o trajeto atual?',
+          mensagem: 'O editor já tem ' + pontosRotaAtual.length + ' ponto(s). Aplicar esta proposta substitui o trajeto, as paradas e os alunos vinculados (Ctrl+Z desfaz).',
+          opcoes: [
+            { rotulo: 'Substituir pelo trajeto sugerido', classe: 'principal', valor: 'ok' },
+            { rotulo: 'Cancelar', classe: 'secundario', valor: 'cancelar' }
+          ]
+        }, function(v){ if(v === 'ok'){ aplicarPropostaRota(i); } });
+      } else { aplicarPropostaRota(i); }
+    }
+  });
+
+  document.getElementById('btnGerarRotaSugerida').addEventListener('click', function(){
+    if(!usuarioPodeEditar()){ return; }
+    if(!escolasVinculadasRota.size){
+      mostrarAviso('Selecione ao menos uma escola atendida pela rota (e o turno) antes de gerar a rota sugerida.');
+      return;
+    }
+    var botao = this; botao.disabled = true;
+    var textoOriginal = botao.textContent; botao.textContent = '⏳ Gerando…';
+    var raio = parseInt(document.getElementById('raioSugestaoAlunos').value, 10) || 300;
+    var vagas = obterVagasRota();
+    var sentido = document.getElementById('sentidoRota').value === 'VOLTA' ? 'VOLTA' : 'IDA';
+    var alunos = obterAlunosParaSugestao().filter(function(r){ return paraNumero(r.lat) !== null && paraNumero(r.lng) !== null; });
+    var preparar = soViasPrincipaisAtivo() ? carregarViasPrincipais() : Promise.resolve(true);
+    preparar.then(function(viasOk){
+      if(!alunos.length){ mostrarAviso('Nenhum aluno elegível (escola/turno selecionados, com localização válida).'); return; }
+      // escola de destino: a que tem mais alunos entre as selecionadas
+      var contagem = {};
+      alunos.forEach(function(r){ contagem[r.escola] = (contagem[r.escola] || 0) + 1; });
+      var escolaNome = Object.keys(contagem).filter(function(n){ return ESCOLAS_COORDENADAS[n]; }).sort(function(a, b){ return contagem[b] - contagem[a]; })[0];
+      if(!escolaNome){ mostrarAviso('As escolas dos alunos selecionados não têm coordenadas cadastradas.'); return; }
+      var escola = { lat: ESCOLAS_COORDENADAS[escolaNome].lat, lng: ESCOLAS_COORDENADAS[escolaNome].lng };
+      // a) agrupar pelo raio de caminhada
+      var grupos = alunos.map(function(r){ return { lat: paraNumero(r.lat), lng: paraNumero(r.lng), alunos: [r] }; });
+      var clusters = refinarClusters(agruparPorProximidade(grupos, raio), raio);
+      // b) posicionar cada parada (na via principal mais próxima, quando houver dados e ela ficar dentro do raio)
+      var usouVias = false;
+      clusters.forEach(function(c){
+        c.stop = { lat: c.lat, lng: c.lng };
+        if(viasOk && viasPrincipais){
+          var snap = pontoMaisProximoViaPrincipal(c.lat, c.lng, Math.max(raio * 0.6, 100));
+          if(snap && c.alunos.every(function(r){ return distanciaMetros(snap.lat, snap.lng, paraNumero(r.lat), paraNumero(r.lng)) <= raio * 1.25; })){
+            c.stop = { lat: snap.lat, lng: snap.lng }; usouVias = true;
+          }
+        }
+      });
+      // d) dividir por setor se passar das vagas; c) ordenar cada setor
+      var setores = dividirPorSetor(clusters, escola, vagas);
+      limparPropostasRota();
+      propostasRota = setores.map(function(grupo, i){
+        var ordenado = ordenarParadasIda(grupo, escola);
+        if(sentido === 'VOLTA'){ ordenado = ordenado.slice().reverse(); }
+        return {
+          nome: setores.length > 1 ? 'Rota ' + nomeLetra(i) : 'Rota sugerida',
+          paradas: ordenado, escola: escola, escolaNome: escolaNome, sentido: sentido,
+          avisoVias: (soViasPrincipaisAtivo() && !usouVias) ? 'Sem dados de vias principais: paradas no centro dos grupos.' : ''
+        };
+      });
+      desenharPropostasRota();
+      renderizarCartoesPropostas();
+      var bounds = L.latLngBounds([[escola.lat, escola.lng]]);
+      clusters.forEach(function(c){ bounds.extend([c.stop.lat, c.stop.lng]); });
+      mapaRotas.fitBounds(bounds.pad(0.15));
+      propostasRota.forEach(function(pr, i){ calcularTrajetoProposta(pr, i); });
+      mostrarAviso(propostasRota.length + ' proposta' + (propostasRota.length === 1 ? '' : 's') + ' gerada' + (propostasRota.length === 1 ? '' : 's') + ' (prévia tracejada). Nada foi gravado: use Aplicar, Ajustar ou Descartar.', 'sucesso');
+    }).catch(function(erro){
+      console.error('Erro ao gerar rota sugerida:', erro);
+      mostrarAviso('Não foi possível gerar a rota sugerida agora.');
+    }).then(function(){ botao.disabled = false; botao.textContent = textoOriginal; });
+  });
+
+  // ---------- HORÁRIOS: cálculo de trás para frente a partir da entrada da escola ----------
+  function minutosParaHorario(totalMin){
+    var t = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+    var h = Math.floor(t / 60), m = t % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+  function horarioParaMinutos(texto){
+    if(!texto){ return null; }
+    var partes = texto.split(':');
+    return parseInt(partes[0], 10) * 60 + parseInt(partes[1], 10);
+  }
+  function lerNumeroCampo(id, padrao){
+    var v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) || v < 0 ? padrao : v;
+  }
+  function horariosEstaoManuais(){ return document.getElementById('horarioInicioRota').dataset.manual === '1'; }
+  function definirHorariosManuais(valor){ document.getElementById('horarioInicioRota').dataset.manual = valor ? '1' : '0'; }
+
+  function recalcularHorariosAutomaticos(){
+    var texto = document.getElementById('textoHorarioAutomatico');
+    var sentido = document.getElementById('sentidoRota').value;
+    var referencia = horarioParaMinutos(document.getElementById('horarioEscolaRota').value);
+    document.getElementById('rotuloHorarioEscolaRota').textContent = sentido === 'VOLTA' ? 'Horário de saída da escola' : 'Horário de entrada da escola';
+    if(referencia === null || !sentido || !resumoRotaAtual){ texto.style.display = 'none'; return; }
+    if(horariosEstaoManuais()){
+      texto.textContent = '✏️ Horários de início/término editados à mão — alterar entrada, margem, folga ou sentido volta a calcular automaticamente.';
+      texto.style.display = 'block';
+      return;
+    }
+    var folga = lerNumeroCampo('folgaParadaRota', 1);
+    var margem = lerNumeroCampo('margemEscolaRota', 10);
+    var nParadas = pontosRotaAtual.filter(function(p, i){ return p.parada && i < pontosRotaAtual.length - 1; }).length;
+    var duracao = resumoRotaAtual.tempoMin + folga * nParadas;
+    var inicio, fim, explicacao;
+    if(sentido === 'IDA'){
+      fim = referencia - margem;
+      inicio = fim - duracao;
+      explicacao = 'Término = entrada − ' + margem + ' min de margem; início = término − (' + Math.round(resumoRotaAtual.tempoMin) + ' min de trajeto + ' + folga + ' min × ' + nParadas + ' parada' + (nParadas === 1 ? '' : 's') + ').';
+    } else {
+      inicio = referencia;
+      fim = inicio + duracao;
+      explicacao = 'Início = saída da escola; término = início + (' + Math.round(resumoRotaAtual.tempoMin) + ' min de trajeto + ' + folga + ' min × ' + nParadas + ' parada' + (nParadas === 1 ? '' : 's') + ').';
+    }
+    document.getElementById('horarioInicioRota').value = minutosParaHorario(Math.floor(inicio));
+    document.getElementById('horarioFimRota').value = minutosParaHorario(Math.ceil(fim));
+    texto.textContent = '🕐 Calculado automaticamente. ' + explicacao;
+    texto.style.display = 'block';
+    var painelSim = document.getElementById('resultadoSimulacaoHorarios');
+    if(painelSim.style.display === 'block'){ simularHorariosRota(true); }
+  }
+
+  function simularHorariosRota(silencioso){
     if(!resumoRotaAtual || !resumoRotaAtual.legs || !resumoRotaAtual.legs.length){
-      mostrarAviso('Trace o trajeto (pelo menos 2 pontos, com o caminho já calculado) antes de simular os horários.');
+      if(!silencioso){ mostrarAviso('Trace o trajeto (pelo menos 2 pontos, com o caminho já calculado) antes de simular os horários.'); }
       return;
     }
     var horarioInicio = document.getElementById('horarioInicioRota').value;
     if(!horarioInicio){
-      mostrarAviso('Preencha o campo "Horário de início" da rota antes de simular.');
+      if(!silencioso){ mostrarAviso('Preencha o "Horário de início" da rota (ou o horário da escola, para calcular sozinho) antes de simular.'); }
       return;
     }
-    var partes = horarioInicio.split(':');
-    var minutosAcumulados = parseInt(partes[0], 10) * 60 + parseInt(partes[1], 10);
+    var folga = lerNumeroCampo('folgaParadaRota', 1);
+    var minutosAcumulados = horarioParaMinutos(horarioInicio);
     var total = pontosRotaAtual.length;
 
     var linhas = pontosRotaAtual.map(function(p, i){
@@ -7031,17 +8243,27 @@
         minutosAcumulados += leg ? (leg.duration / 60) : 0;
       }
       var papel = papelDoPonto(i, total);
-      if(papel === 'meio' && !p.parada){ return null; }
-      var h = Math.floor(minutosAcumulados / 60) % 24;
-      var m = Math.round(minutosAcumulados % 60);
-      var horarioTexto = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+      var horarioTexto = minutosParaHorario(minutosAcumulados);
       var rotulo = rotuloPapelPonto(i, total, p.parada) + (p.parada && p.nomeParada ? ' — ' + p.nomeParada : '');
+      if(p.parada && i < total - 1){ minutosAcumulados += folga; }   // tempo de embarque na parada
+      if(papel === 'meio' && !p.parada){ return null; }
       return '<div class="item-horario-simulado"><strong>' + horarioTexto + '</strong> ' + escapeHtml(rotulo) + '</div>';
     }).filter(function(l){ return l !== null; });
 
     var painel = document.getElementById('resultadoSimulacaoHorarios');
     painel.innerHTML = linhas.join('');
     painel.style.display = 'block';
+  }
+
+  document.getElementById('btnSimularHorarios').addEventListener('click', function(){ simularHorariosRota(false); });
+
+  ['horarioEscolaRota', 'margemEscolaRota', 'folgaParadaRota', 'sentidoRota'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input', function(){ definirHorariosManuais(false); recalcularHorariosAutomaticos(); });
+    el.addEventListener('change', function(){ definirHorariosManuais(false); recalcularHorariosAutomaticos(); });
+  });
+  ['horarioInicioRota', 'horarioFimRota'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(){ definirHorariosManuais(true); recalcularHorariosAutomaticos(); });
   });
 
   document.getElementById('listaParadasRota').addEventListener('click', function(e){
@@ -7129,7 +8351,7 @@
   document.getElementById('vagasVeiculoRota').addEventListener('input', atualizarMetaRota);
 
   ['nomeRotaAtual', 'tipoVeiculoRota', 'vagasVeiculoRota', 'propriedadeVeiculoRota', 'turnoRota',
-   'horarioInicioRota', 'horarioFimRota', 'sentidoRota', 'empresaTerceirizadaRota', 'numeroLicitacaoRota'
+   'horarioInicioRota', 'horarioFimRota', 'sentidoRota', 'horarioEscolaRota', 'margemEscolaRota', 'folgaParadaRota', 'empresaTerceirizadaRota', 'numeroLicitacaoRota'
   ].forEach(function(id){
     document.getElementById(id).addEventListener('input', marcarAlteracoesNaoSalvas);
     document.getElementById(id).addEventListener('change', marcarAlteracoesNaoSalvas);
@@ -7141,13 +8363,37 @@
   document.getElementById('opcoesEscolasRota').addEventListener('change', atualizarChecklistProgresso);
   document.getElementById('raioSugestaoAlunos').addEventListener('input', function(){
     document.getElementById('valorRaioSugestaoAlunos').textContent = this.value;
+    renderizarRaiosParadas();
+  });
+  document.getElementById('raioSugestaoAlunos').addEventListener('change', function(){
+    renderizarTodosAlunosNoMapaRotas();
   });
   document.getElementById('btnRefazerRota').addEventListener('click', refazerRota);
 
-  document.getElementById('btnLimparRota').addEventListener('click', function(){
-    if(!pontosRotaAtual.length){ return; }
-    if(!confirm('Limpar todos os pontos da rota atual?')){ return; }
+  function limparSoTrajetoRota(){
     sairDosModosDeFerramenta();
+    ultimaAnaliseViasRef = null;
+    versaoCalculoRota++;
+    salvarEstadoRotaParaUndo();
+    pontosRotaAtual = [];
+    if(linhaRotaAtual && mapaRotas){ mapaRotas.removeLayer(linhaRotaAtual); linhaRotaAtual = null; }
+    if(camadaSetasRota && mapaRotas){ mapaRotas.removeLayer(camadaSetasRota); camadaSetasRota = null; }
+    resumoRotaAtual = null;
+    indicePainelAlunosAberto = null;
+    redesenharPontosRota();
+    atualizarMetaRota();
+    limparPreviaSugestoes();
+    document.getElementById('sugestoesNovasParadas').innerHTML = '';
+    limparPreviaExtensao();
+    document.getElementById('sugestoesOtimizacao').innerHTML = '';
+    marcarAlteracoesNaoSalvas();
+    mostrarAviso('Trajeto limpo. Veículo, horários, escolas, turnos e nome da rota foram mantidos (Ctrl+Z desfaz).', 'sucesso');
+  }
+
+  function limparTudoRota(){
+    sairDosModosDeFerramenta();
+    ultimaAnaliseViasRef = null;
+    limparPropostasRota();
     versaoCalculoRota++;
     salvarEstadoRotaParaUndo();
     pontosRotaAtual = [];
@@ -7170,6 +8416,26 @@
     sairDoModoEdicao();
     limparAlteracoesNaoSalvas();
     limparRascunhoSalvo();
+  }
+
+  document.getElementById('btnLimparRota').addEventListener('click', function(){
+    if(!pontosRotaAtual.length){ return; }
+    var qtdParadas = pontosRotaAtual.filter(function(p){ return p.parada; }).length;
+    var qtdAlunos = contarAlunosVinculadosRota();
+    abrirModalDecisao({
+      titulo: 'Limpar rota',
+      html: '<p style="margin:0;">A rota tem <b>' + pontosRotaAtual.length + ' ponto' + (pontosRotaAtual.length === 1 ? '' : 's') + '</b>, <b>' + qtdParadas + ' parada' + (qtdParadas === 1 ? '' : 's') + '</b> e <b>' + qtdAlunos + ' aluno' + (qtdAlunos === 1 ? '' : 's') + ' vinculado' + (qtdAlunos === 1 ? '' : 's') + '</b>.</p>' +
+        '<p style="margin:10px 0 0;"><b>Limpar só o trajeto</b> apaga os pontos, as paradas e os alunos vinculados, mas mantém veículo, vagas, turno, horários, sentido, escolas, turnos e nome.</p>' +
+        '<p style="margin:8px 0 0;"><b>Limpar tudo (nova rota)</b> apaga também escolas, turnos e nome da rota.</p>',
+      opcoes: [
+        { rotulo: 'Limpar só o trajeto', classe: 'principal', valor: 'trajeto' },
+        { rotulo: 'Limpar tudo (nova rota)', classe: 'principal btn-perigo-modal', valor: 'tudo' },
+        { rotulo: 'Cancelar', classe: 'secundario', valor: 'cancelar' }
+      ]
+    }, function(escolha){
+      if(escolha === 'trajeto'){ limparSoTrajetoRota(); }
+      else if(escolha === 'tudo'){ limparTudoRota(); }
+    });
   });
 
   function atualizarSeletorRotasSalvas(){
@@ -7191,6 +8457,12 @@
       horarioInicio: document.getElementById('horarioInicioRota').value,
       horarioFim: document.getElementById('horarioFimRota').value,
       sentido: document.getElementById('sentidoRota').value,
+      horarioEscola: document.getElementById('horarioEscolaRota').value,
+      margemEscola: document.getElementById('margemEscolaRota').value,
+      folgaParada: document.getElementById('folgaParadaRota').value,
+      horarioManual: horariosEstaoManuais(),
+      usarDistanciaAPe: document.getElementById('chkDistanciaAPe').checked,
+      soViasPrincipais: document.getElementById('chkSoViasPrincipais').checked,
       empresaTerceirizada: document.getElementById('empresaTerceirizadaRota').value,
       numeroLicitacao: document.getElementById('numeroLicitacaoRota').value
     };
@@ -7204,6 +8476,13 @@
     document.getElementById('horarioInicioRota').value = dados.horarioInicio || '';
     document.getElementById('horarioFimRota').value = dados.horarioFim || '';
     document.getElementById('sentidoRota').value = dados.sentido || '';
+    document.getElementById('horarioEscolaRota').value = dados.horarioEscola || '';
+    document.getElementById('margemEscolaRota').value = (dados.margemEscola !== undefined && dados.margemEscola !== '') ? dados.margemEscola : 10;
+    document.getElementById('folgaParadaRota').value = (dados.folgaParada !== undefined && dados.folgaParada !== '') ? dados.folgaParada : 1;
+    definirHorariosManuais(dados.horarioManual !== undefined ? !!dados.horarioManual : !!(dados.horarioInicio || dados.horarioFim));
+    document.getElementById('chkDistanciaAPe').checked = !!dados.usarDistanciaAPe;
+    document.getElementById('chkSoViasPrincipais').checked = !!dados.soViasPrincipais;
+    if(dados.soViasPrincipais && !viasPrincipais){ carregarViasPrincipais(); }
     document.getElementById('empresaTerceirizadaRota').value = dados.empresaTerceirizada || '';
     document.getElementById('numeroLicitacaoRota').value = dados.numeroLicitacao || '';
     atualizarVisibilidadeCamposTerceirizada();
@@ -7315,7 +8594,7 @@
   });
 
   // ---------- SUGERIR ALUNOS PARA AS PARADAS (vincula cada aluno à parada mais próxima) ----------
-  document.getElementById('btnSugerirAlunosRota').addEventListener('click', function(){
+  function executarSugestaoAlunosRota(){
     var paradas = pontosRotaAtual
       .map(function(p, i){ return { ponto: p, indice: i }; })
       .filter(function(x){ return x.ponto.parada; });
@@ -7326,9 +8605,9 @@
     }
 
     var RAIO_SUGESTAO_METROS = parseInt(document.getElementById('raioSugestaoAlunos').value, 10) || 300;
-    var sugeridos = 0;
+    var candidatosSug = [];
 
-    obterAlunosFiltradosPorEscolaTurnoRota().forEach(function(r){
+    obterAlunosParaSugestao().forEach(function(r){
       var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
       if(lat === null || lng === null){ return; }
       var jaVinculado = pontosRotaAtual.some(function(p){ return (p.alunos || []).indexOf(r.id) !== -1; });
@@ -7336,18 +8615,43 @@
 
       var maisProxima = null, menorDist = RAIO_SUGESTAO_METROS;
       paradas.forEach(function(par){
-        var d = distanciaMetros(par.ponto.lat, par.ponto.lng, lat, lng);
+        var d = distanciaEfetivaAluno(r, lat, lng, par.ponto);
         if(d <= menorDist){ menorDist = d; maisProxima = par; }
       });
-      if(maisProxima){
-        if(!maisProxima.ponto.alunos){ maisProxima.ponto.alunos = []; }
-        maisProxima.ponto.alunos.push(r.id);
-        sugeridos++;
-      }
+      if(maisProxima){ candidatosSug.push({ aluno: r, parada: maisProxima }); }
+    });
+
+    // respeita as vagas: com o veículo cheio, prioriza quem mora mais longe da escola
+    var restanteVagas = capacidadeRestanteRota();
+    var aVincular = candidatosSug, excedentesSug = [];
+    if(candidatosSug.length > restanteVagas){
+      var ordenadosSug = candidatosSug.slice().sort(function(a, b){ return distanciaAlunoAteEscola(b.aluno) - distanciaAlunoAteEscola(a.aluno); });
+      var limiteSug = Math.max(0, restanteVagas);
+      aVincular = ordenadosSug.slice(0, limiteSug);
+      excedentesSug = ordenadosSug.slice(limiteSug);
+    }
+    var sugeridos = 0;
+    aVincular.forEach(function(item){
+      if(!item.parada.ponto.alunos){ item.parada.ponto.alunos = []; }
+      item.parada.ponto.alunos.push(item.aluno.id);
+      sugeridos++;
     });
 
     redesenharPontosRota();
     mostrarAviso(sugeridos + ' aluno' + (sugeridos === 1 ? '' : 's') + ' sugerido' + (sugeridos === 1 ? '' : 's') + ' e vinculado' + (sugeridos === 1 ? '' : 's') + ' à parada mais próxima (dentro de ' + RAIO_SUGESTAO_METROS + 'm).', 'sucesso');
+    if(excedentesSug.length){
+      abrirModalLotacao(excedentesSug.map(function(x){ return x.aluno; }), sugeridos ? ('Vinculei ' + sugeridos + ' aluno' + (sugeridos === 1 ? '' : 's') + ' e o veículo (' + rotuloVagas(obterVagasRota()) + ') lotou. Priorizei manter os que moram mais longe da escola.') : ('O veículo já está com a lotação completa (' + rotuloVagas(obterVagasRota()) + '), então não vinculei ninguém.'));
+    }
+  }
+
+  document.getElementById('btnSugerirAlunosRota').addEventListener('click', function(){
+    var raioPrep = parseInt(document.getElementById('raioSugestaoAlunos').value, 10) || 300;
+    var paradasPrep = pontosRotaAtual.filter(function(p){ return p.parada; });
+    if(usarDistanciaAPe() && paradasPrep.length){
+      prepararDistanciasAPe(obterAlunosFiltradosPorEscolaTurnoRota(), paradasPrep, raioPrep).then(executarSugestaoAlunosRota);
+    } else {
+      executarSugestaoAlunosRota();
+    }
   });
 
   // ---------- ANALISAR TRAJETO: sugerir novos pontos de parada onde há alunos sem cobertura ----------
@@ -7361,7 +8665,7 @@
     marcadoresPreviaSugestoes = [];
   }
 
-  document.getElementById('btnAnalisarTrajeto').addEventListener('click', function(){
+  function executarAnaliseTrajetoRota(){
     if(!resumoRotaAtual || !resumoRotaAtual.coordenadas || !resumoRotaAtual.coordenadas.length){
       mostrarAviso('Trace o trajeto (pelo menos 2 pontos, com o caminho já calculado) antes de analisar.');
       return;
@@ -7373,13 +8677,13 @@
 
     // alunos sem vínculo, perto do trajeto, mas sem nenhuma parada por perto
     var candidatos = [];
-    obterAlunosFiltradosPorEscolaTurnoRota().forEach(function(r){
+    obterAlunosParaSugestao().forEach(function(r){
       var jaVinculado = pontosRotaAtual.some(function(p){ return (p.alunos || []).indexOf(r.id) !== -1; });
       if(jaVinculado){ return; }
       var lat = paraNumero(r.lat), lng = paraNumero(r.lng);
       if(lat === null || lng === null){ return; }
 
-      var jaCoberto = paradasExistentes.some(function(p){ return distanciaMetros(p.lat, p.lng, lat, lng) <= raioM; });
+      var jaCoberto = paradasExistentes.some(function(p){ return distanciaEfetivaAluno(r, lat, lng, p) <= raioM; });
       if(jaCoberto){ return; }
 
       var menorDistTrajeto = Infinity;
@@ -7394,6 +8698,17 @@
 
     limparPreviaSugestoes();
     var painel = document.getElementById('sugestoesNovasParadas');
+    var notaLotacao = '';
+    var restanteVagasAnalise = capacidadeRestanteRota();
+    if(candidatos.length && restanteVagasAnalise <= 0){
+      clustersSugeridosAtuais = [];
+      painel.innerHTML = '<p class="sem-dados-grafico">Veículo lotado: não há vagas para vincular mais alunos.</p>';
+      abrirModalLotacao(candidatos.map(function(c){ return c.aluno; }), 'O veículo já está com a lotação completa (' + rotuloVagas(obterVagasRota()) + '), então não sugeri novas paradas.');
+      return;
+    }
+    if(candidatos.length > restanteVagasAnalise){
+      notaLotacao = '<p style="font-size:11.5px;color:var(--erro);font-weight:700;margin:0 0 8px;">⚠️ Só há ' + restanteVagasAnalise + ' vaga' + (restanteVagasAnalise === 1 ? '' : 's') + ' livre' + (restanteVagasAnalise === 1 ? '' : 's') + ' para ' + candidatos.length + ' alunos candidatos. Ao adicionar as paradas, só serão vinculados alunos até o limite (priorizando os mais distantes da escola).</p>';
+    }
     if(!candidatos.length){
       clustersSugeridosAtuais = [];
       painel.innerHTML = '<p class="sem-dados-grafico">Nenhum aluno perto do trajeto sem uma parada por perto — o traçado atual já parece cobrir bem quem está nesse raio.</p>';
@@ -7421,7 +8736,7 @@
 
     camadaPreviaSugestoes = L.layerGroup().addTo(mapaRotas);
 
-    painel.innerHTML = clusters.map(function(c, indiceCluster){
+    painel.innerHTML = notaLotacao + clusters.map(function(c, indiceCluster){
       var melhorPonto = trajeto[0], menorDist = Infinity;
       trajeto.forEach(function(coord){
         var d = distanciaMetros(coord[0], coord[1], c.lat, c.lng);
@@ -7452,6 +8767,16 @@
         '</div>' +
       '</div>';
     }).join('');
+  }
+
+  document.getElementById('btnAnalisarTrajeto').addEventListener('click', function(){
+    var raioPrep = parseInt(document.getElementById('raioSugestaoAlunos').value, 10) || 300;
+    var paradasPrep = pontosRotaAtual.filter(function(p){ return p.parada; });
+    if(usarDistanciaAPe() && paradasPrep.length){
+      prepararDistanciasAPe(obterAlunosFiltradosPorEscolaTurnoRota(), paradasPrep, raioPrep).then(executarAnaliseTrajetoRota);
+    } else {
+      executarAnaliseTrajetoRota();
+    }
   });
 
   document.getElementById('sugestoesNovasParadas').addEventListener('click', function(e){
@@ -7463,19 +8788,34 @@
     var cluster = clustersSugeridosAtuais[indiceCluster];
     var card = (botaoConfirmar || botaoDescartar).closest('.card-sugestao-parada');
     var marcadorPrevia = marcadoresPreviaSugestoes[indiceCluster];
+    if(botaoConfirmar && cluster && capacidadeRestanteRota() <= 0){
+      abrirModalLotacao(cluster.itens.map(function(it){ return it.aluno; }), 'O veículo já está com a lotação completa (' + rotuloVagas(obterVagasRota()) + '), então não adicionei esta parada.');
+      return;
+    }
     if(marcadorPrevia && camadaPreviaSugestoes){ camadaPreviaSugestoes.removeLayer(marcadorPrevia); }
 
     if(botaoConfirmar && cluster){
+      var itensCluster = cluster.itens.slice();
+      var excedentesCluster = [];
+      var restanteCluster = capacidadeRestanteRota();
+      if(itensCluster.length > restanteCluster){
+        itensCluster.sort(function(a, b){ return distanciaAlunoAteEscola(b.aluno) - distanciaAlunoAteEscola(a.aluno); });
+        excedentesCluster = itensCluster.slice(Math.max(0, restanteCluster));
+        itensCluster = itensCluster.slice(0, Math.max(0, restanteCluster));
+      }
       salvarEstadoRotaParaUndo();
       var indiceInsercao = encontrarIndiceInsercao({ lat: cluster.previewLat, lng: cluster.previewLng });
       var novoPonto = {
         lat: cluster.previewLat, lng: cluster.previewLng, parada: true, nomeParada: '',
-        alunos: cluster.itens.map(function(it){ return it.aluno.id; })
+        alunos: itensCluster.map(function(it){ return it.aluno.id; })
       };
       pontosRotaAtual.splice(indiceInsercao, 0, novoPonto);
       redesenharPontosRota();
       calcularRotaOSRM();
-      mostrarAviso('Nova parada adicionada com ' + cluster.itens.length + ' aluno' + (cluster.itens.length === 1 ? '' : 's') + ' vinculado' + (cluster.itens.length === 1 ? '' : 's') + '.', 'sucesso');
+      mostrarAviso('Nova parada adicionada com ' + itensCluster.length + ' aluno' + (itensCluster.length === 1 ? '' : 's') + ' vinculado' + (itensCluster.length === 1 ? '' : 's') + '.', 'sucesso');
+      if(excedentesCluster.length){
+        abrirModalLotacao(excedentesCluster.map(function(it){ return it.aluno; }), 'O veículo (' + rotuloVagas(obterVagasRota()) + ') lotou ao vincular esta parada. Priorizei manter os alunos que moram mais longe da escola.');
+      }
     }
 
     if(card){ card.remove(); }
@@ -7806,6 +9146,7 @@
   }
 
   function renderizarAlunosSemRota(){
+    try { renderizarPainelPendencias(); } catch(erro){ console.error('Erro nas pendências:', erro); }
     var idsComRota = obterIdsAlunosComRota();
     var semRota = registrosCache.filter(function(r){ return !idsComRota.has(r.id); });
     document.getElementById('contagemAlunosSemRota').textContent =
